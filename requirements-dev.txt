@@ -1,0 +1,4 @@
+# Test-only dependencies (used by the "test" stage of the Dockerfile)
+-r requirements.txt
+pytest==9.2.0
+moto[s3]==5.2.7

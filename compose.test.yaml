@@ -1,0 +1,17 @@
+# Test overlay: builds the Dockerfile "test" stage (adds pytest + moto) and
+# runs the automated test suite instead of Gunicorn.
+#
+# The tests create and use a separate database named <POSTGRES_DB>_test on the
+# same db service, so the application database is never modified.
+#
+# Usage:
+#   docker compose -f compose.yaml -f compose.test.yaml run --rm --build web
+services:
+  web:
+    build:
+      context: .
+      target: test
+    image: plantrelay-web:test
+    command: ["pytest", "-q", "-p", "no:cacheprovider"]
+    healthcheck:
+      disable: true

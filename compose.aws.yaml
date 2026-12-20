@@ -1,0 +1,22 @@
+# AWS overlay for the EC2 deployment.
+#
+# Usage on the EC2 instance (after the EBS volume is mounted):
+#   docker compose -f compose.yaml -f compose.aws.yaml up -d --build
+#
+# This overlay replaces the two Docker named volumes with bind mounts on the
+# attached EBS data volume (default mount point /mnt/plantrelay-data):
+#   <EBS_DATA_DIR>/postgres -> /var/lib/postgresql/data  (PostgreSQL data files)
+#   <EBS_DATA_DIR>/uploads  -> /app/uploads              (photos when STORAGE_BACKEND=local)
+#
+# The directories must be writable by the container users:
+#   postgres -> uid 70, gid 70   (postgres:16-alpine)
+#   app      -> uid 1001, gid 1001
+# deploy/aws/instance/ebs-mount.sh sets these permissions.
+services:
+  db:
+    volumes:
+      - ${EBS_DATA_DIR:-/mnt/plantrelay-data}/postgres:/var/lib/postgresql/data
+
+  web:
+    volumes:
+      - ${EBS_DATA_DIR:-/mnt/plantrelay-data}/uploads:/app/uploads

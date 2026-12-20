@@ -1,0 +1,88 @@
+# PlantRelay - local and single-host Compose stack
+#
+# Services:
+#   db  - PostgreSQL 16. Reachable by the web container over the private
+#         Compose network.
+#   web - PlantRelay (Flask + Gunicorn), built from the student-authored Dockerfile.
+#
+# Quick start (from the repository root):
+#   copy .env.example .env      # then edit the passwords / secret key
+#   docker compose up -d --build
+#   open http://localhost:8000
+#
+# On EC2 add the AWS overlay (EBS bind mounts):
+#   docker compose -f compose.yaml -f compose.aws.yaml up -d --build
+name: plantrelay
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-plantrelay}
+      POSTGRES_USER: ${POSTGRES_USER:-plantrelay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example to .env)}
+    volumes:
+      # Local: Docker named volume. On EC2, compose.aws.yaml replaces this with
+      # an EBS bind mount at /mnt/plantrelay-data/postgres.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - plantrelay-internal
+    # NOTE: no "ports:" section on purpose - the database is never published
+    # to the host, so it cannot be reached from outside the Compose network.
+
+  web:
+    build:
+      context: .
+      target: runtime
+    image: plantrelay-web:local
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?Set APP_SECRET_KEY in .env (copy .env.example to .env)}
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-plantrelay}
+      DB_USER: ${POSTGRES_USER:-plantrelay}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example to .env)}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      UPLOAD_DIR: /app/uploads
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_PREFIX: ${S3_PREFIX:-plants}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_PRESIGN_EXPIRY: ${S3_PRESIGN_EXPIRY:-300}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-5}
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+    ports:
+      # Host port ${APP_PORT} -> container port 8000. Locally 8000; on EC2 use 80.
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      # Local: Docker named volume. On EC2, compose.aws.yaml replaces this with
+      # an EBS bind mount at /mnt/plantrelay-data/uploads.
+      - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - plantrelay-internal
+
+volumes:
+  pgdata:
+  uploads:
+
+networks:
+  plantrelay-internal:
+    driver: bridge
