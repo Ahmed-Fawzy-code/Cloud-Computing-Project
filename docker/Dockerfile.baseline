@@ -1,0 +1,16 @@
+# Deliberately unoptimised baseline image.
+#
+# This file is NOT used to run PlantRelay. It exists only for the measured
+# comparison in docs/RESEARCH_DECISIONS.md (decision 4): same application,
+# but a single-stage build on the full python:3.12 image running as root.
+#
+# Build: docker build -f docker/Dockerfile.baseline -t plantrelay-web:baseline .
+FROM python:3.12
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+
+EXPOSE 8000
+CMD ["sh", "-c", "python -m app.init_db && exec gunicorn --config gunicorn.conf.py wsgi:app"]

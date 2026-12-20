@@ -1,0 +1,30 @@
+%% PlantRelay — DEPLOYED AWS architecture (verified in us-east-1).
+%% Rendered version: docs/architecture.svg. Keep both in sync.
+flowchart LR
+    browser["Caretaker's browser"]
+    subgraph region["AWS Cloud · Deployed in us-east-1 (Learner Lab)"]
+        subgraph vpc["VPC 10.0.0.0/16 · vpc-0f17421600cc06767"]
+            igw["Internet Gateway"]
+            subgraph pub["Public subnet 10.0.1.0/24 · us-east-1a · subnet-064cfd48b4bfce433 · rtb-0bddded350b0c4406 → IGW"]
+                subgraph ec2["EC2 i-0575cd12f6b1947bc · t3.micro · 32.192.190.210 · SG sg-005550287e46ed876: 80 public, 22 /32, no DB port"]
+                    subgraph net["Docker Compose network plantrelay-internal (private bridge)"]
+                        web["web container<br/>Flask + Gunicorn :8000<br/>non-root uid 1001<br/>host 80 → 8000"]
+                        db["db container<br/>PostgreSQL 16 :5432<br/>NOT published to host"]
+                    end
+                    iam["Instance profile LabInstanceProfile (LabRole)<br/>temporary credentials via IMDS"]
+                end
+            end
+            subgraph priv["Private subnet 10.0.2.0/24 · subnet-0144cf2870535be59 · rtb-0528dc5931457d85e local-only, no IGW route"]
+                future["Not used by the MVP<br/>(reserved for future internal resources)"]
+            end
+            ebs["EBS data vol-07d5837f82a0fbbf6, encrypted 20 GiB gp3 · us-east-1a<br/>mounted /mnt/plantrelay-data<br/>postgres/ + uploads/ bind mounts<br/>snapshot snap-072422ae4a122232f → restore verified to NEW volume (T5)<br/>container recreation verified; EC2 stop/start not exercised"]
+        end
+        s3["Amazon S3 plantrelay-photos-751845968423-us-east-1<br/>private · Block Public Access ON · versioning ON · SSE-S3<br/>keys plants/id/photo · presigned 300 s"]
+    end
+
+    browser -->|"HTTP :80 to 32.192.190.210"| igw
+    igw -->|"80 → 8000"| web
+    web -->|"SQL 5432 (Compose network only)"| db
+    web -->|"HTTPS via instance role: upload, read, list versions, presign 300 s"| s3
+    ebs ---|"attached /dev/sdf"| ec2
+    browser -.->|"photos via short-lived presigned URLs"| s3

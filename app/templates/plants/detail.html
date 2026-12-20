@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import care_fields %}
+{% block title %}{{ plant.name }} · PlantRelay{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('main.index') }}">Plants</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ plant.name }}</span>
+</nav>
+
+<div class="detail-header">
+  <div>
+    <h1>{{ plant.name }}</h1>
+    {% if plant.species or plant.location %}
+    <p class="page-subtitle">
+      {% if plant.species %}<span class="species-name">{{ plant.species }}</span>{% endif %}
+      {% if plant.location %}<span>📍 {{ plant.location }}</span>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+  <div class="detail-actions">
+    <a class="btn btn-primary" href="{{ url_for('plants.edit_plant', plant_id=plant.id) }}">Edit plant</a>
+    <form method="post" action="{{ url_for('plants.delete_plant', plant_id=plant.id) }}"
+          data-confirm="Delete &quot;{{ plant.name }}&quot; and all of its care records? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-danger-ghost">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <aside class="detail-side">
+    <div class="card photo-card">
+      {% if plant.has_photo %}
+        <img class="detail-photo" src="{{ url_for('plants.plant_photo', plant_id=plant.id, v=plant.photo_cache_key) }}"
+             alt="Photo of {{ plant.name }}">
+        <div class="photo-meta">
+          <span>Photo updated {{ plant.photo_updated_at|dt }}</span>
+          <a href="{{ url_for('plants.photo_history', plant_id=plant.id) }}">Photo history</a>
+        </div>
+      {% else %}
+        <div class="photo-placeholder photo-placeholder-large" aria-hidden="true">🌱</div>
+        <div class="photo-meta">
+          <span>No photo yet</span>
+          <a href="{{ url_for('plants.edit_plant', plant_id=plant.id) }}">Add a photo</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Plant details</h2>
+      <dl class="info-list">
+        <div><dt>Watering</dt><dd>Every {{ plant.watering_interval_days }} day{{ 's' if plant.watering_interval_days != 1 else '' }}</dd></div>
+        <div><dt>Light</dt><dd>{{ light_needs.get(plant.light_needs, plant.light_needs) }}</dd></div>
+        <div><dt>Acquired</dt><dd>{% if plant.acquired_on %}{{ plant.acquired_on|d }}{% else %}—{% endif %}</dd></div>
+        <div><dt>Registered</dt><dd>{{ plant.created_at|dt }}</dd></div>
+        <div><dt>Last updated</dt><dd>{{ plant.updated_at|dt }}</dd></div>
+      </dl>
+      {% if plant.notes %}
+      <div class="notes-block">
+        <h3>Notes</h3>
+        <p>{{ plant.notes }}</p>
+      </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="detail-main">
+    <section class="card status-card status-card-{{ status.state }}">
+      <div>
+        <p class="status-eyebrow">Watering status</p>
+        <h2 class="status-label">{{ status.label }}</h2>
+        <p class="status-detail">{{ status.detail }}</p>
+      </div>
+      {% if status.due_date %}
+      <div class="status-due">
+        <span>Next due</span>
+        <strong>{{ status.due_date|d }}</strong>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="card" id="care-log-form">
+      <h2 class="card-title">Record care</h2>
+      <form method="post" action="{{ url_for('care_logs.create_care_log', plant_id=plant.id) }}" class="care-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ care_fields({"care_type": "watering", "performed_by": "", "performed_at": default_performed_at, "notes": ""}, care_types, "new", default_performed_at) }}
+        <button type="submit" class="btn btn-primary">Add care record</button>
+      </form>
+    </section>
+
+    <section class="card" id="care-history">
+      <h2 class="card-title">Care history <span class="count-pill">{{ logs|length }}</span></h2>
+      {% if logs %}
+      <ol class="log-list">
+        {% for log in logs %}
+        <li class="log-item">
+          <div class="log-main">
+            <span class="badge care-{{ log.care_type }}">{{ care_types.get(log.care_type, log.care_type) }}</span>
+            <div class="log-text">
+              <p class="log-title">{{ log.performed_by }} <span class="log-time">· {{ log.performed_at|dt }}</span></p>
+              {% if log.notes %}<p class="log-notes">{{ log.notes }}</p>{% endif %}
+            </div>
+          </div>
+          <div class="log-actions">
+            <details class="edit-details">
+              <summary class="btn btn-small btn-ghost">Edit</summary>
+              <form method="post" action="{{ url_for('care_logs.edit_care_log', log_id=log.id) }}" class="edit-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {{ care_fields(log_edit_values[log.id], care_types, "edit-" ~ log.id) }}
+                <button type="submit" class="btn btn-small btn-primary">Save changes</button>
+              </form>
+            </details>
+            <form method="post" action="{{ url_for('care_logs.delete_care_log', log_id=log.id) }}"
+                  data-confirm="Delete this care record? This cannot be undone.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-small btn-danger-ghost">Delete</button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="muted">No care has been recorded yet. Use the form above to log the first watering or checkup.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

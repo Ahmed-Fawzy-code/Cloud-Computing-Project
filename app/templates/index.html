@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Plants · PlantRelay{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Shared plant care, handed over clearly</h1>
+    <p class="hero-text">Register the plants your group looks after, log every watering and checkup, and see who did what — so nothing gets missed when responsibility changes hands.</p>
+  </div>
+  <div class="hero-stats" aria-label="Summary">
+    <div class="stat">
+      <span class="stat-value">{{ plant_count }}</span>
+      <span class="stat-label">Plants</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">{{ needs_attention }}</span>
+      <span class="stat-label">Need attention</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">{{ care_log_count }}</span>
+      <span class="stat-label">Care records</span>
+    </div>
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>Your plants</h2>
+  <a class="btn btn-primary" href="{{ url_for('plants.new_plant') }}">+ Register a plant</a>
+</div>
+
+{% if cards %}
+<div class="plant-grid">
+  {% for card in cards %}
+  {% set plant = card.plant %}
+  {% set status = card.status %}
+  <article class="plant-card">
+    <a class="plant-card-photo" href="{{ url_for('plants.plant_detail', plant_id=plant.id) }}" aria-label="View {{ plant.name }}">
+      {% if plant.has_photo %}
+        <img src="{{ url_for('plants.plant_photo', plant_id=plant.id, v=plant.photo_cache_key) }}" alt="Photo of {{ plant.name }}" loading="lazy">
+      {% else %}
+        <span class="photo-placeholder" aria-hidden="true">🌱</span>
+      {% endif %}
+    </a>
+    <div class="plant-card-body">
+      <div class="plant-card-head">
+        <h3><a href="{{ url_for('plants.plant_detail', plant_id=plant.id) }}">{{ plant.name }}</a></h3>
+        <span class="badge status-{{ status.state }}">{{ status.label }}</span>
+      </div>
+      {% if plant.species or plant.location %}
+      <p class="plant-meta">
+        {% if plant.species %}<span>{{ plant.species }}</span>{% endif %}
+        {% if plant.location %}<span>📍 {{ plant.location }}</span>{% endif %}
+      </p>
+      {% endif %}
+      <p class="plant-detail-line">{{ status.detail }}</p>
+      <a class="card-link" href="{{ url_for('plants.plant_detail', plant_id=plant.id) }}">Open plant →</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p class="empty-icon" aria-hidden="true">🪴</p>
+  <h3>No plants registered yet</h3>
+  <p>Start by registering a plant. You can add a photo, set a watering interval and record its first care activity.</p>
+  <a class="btn btn-primary" href="{{ url_for('plants.new_plant') }}">Register your first plant</a>
+</div>
+{% endif %}
+{% endblock %}

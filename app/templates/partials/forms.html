@@ -1,0 +1,28 @@
+{# Reusable form fields for recording or editing a care activity. #}
+{% macro care_fields(values, care_types, uid, default_performed_at=None) %}
+<div class="form-row">
+  <div class="field">
+    <label for="care_type-{{ uid }}">Activity</label>
+    <select id="care_type-{{ uid }}" name="care_type" required>
+      {% for key, label in care_types.items() %}
+        <option value="{{ key }}" {% if values.get('care_type', 'watering') == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="performed_by-{{ uid }}">Performed by</label>
+    <input id="performed_by-{{ uid }}" type="text" name="performed_by" maxlength="100" required
+           placeholder="e.g. Belal" value="{{ values.get('performed_by', '') }}">
+  </div>
+  <div class="field">
+    <label for="performed_at-{{ uid }}">Date &amp; time (UTC)</label>
+    <input id="performed_at-{{ uid }}" type="datetime-local" name="performed_at"
+           value="{{ values.get('performed_at') or default_performed_at or '' }}">
+  </div>
+</div>
+<div class="field">
+  <label for="notes-{{ uid }}">Notes <span class="optional">(optional)</span></label>
+  <textarea id="notes-{{ uid }}" name="notes" rows="2" maxlength="1000"
+            placeholder="e.g. 250 ml of water, soil was dry">{{ values.get('notes', '') }}</textarea>
+</div>
+{% endmacro %}

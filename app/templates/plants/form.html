@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% set heading = "Register a plant" if mode == "create" else "Edit " ~ plant.name %}
+{% block title %}{{ heading }} · PlantRelay{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('main.index') }}">Plants</a>
+  <span aria-hidden="true">/</span>
+  {% if mode == "edit" %}
+    <a href="{{ url_for('plants.plant_detail', plant_id=plant.id) }}">{{ plant.name }}</a>
+    <span aria-hidden="true">/</span>
+    <span>Edit</span>
+  {% else %}
+    <span>Register</span>
+  {% endif %}
+</nav>
+
+<div class="page-head">
+  <h1>{{ heading }}</h1>
+  <p class="page-subtitle">
+    {% if mode == "create" %}
+      Fill in what you know — only the plant name and watering interval are required.
+    {% else %}
+      Update the plant's details or upload a new photo. The previous photo is kept in the photo history.
+    {% endif %}
+  </p>
+</div>
+
+{% if errors %}
+<div class="alert alert-error" role="alert">
+  <strong>Please fix the following:</strong>
+  <ul class="error-list">
+    {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<form class="card form-card" method="post" enctype="multipart/form-data"
+      action="{% if mode == 'create' %}{{ url_for('plants.new_plant') }}{% else %}{{ url_for('plants.edit_plant', plant_id=plant.id) }}{% endif %}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="form-grid">
+    <div class="field">
+      <label for="name">Plant name <span class="required">*</span></label>
+      <input id="name" name="name" type="text" maxlength="100" required value="{{ values.name }}"
+             placeholder="e.g. Basil on the kitchen shelf">
+    </div>
+    <div class="field">
+      <label for="species">Species <span class="optional">(optional)</span></label>
+      <input id="species" name="species" type="text" maxlength="120" value="{{ values.species }}"
+             placeholder="e.g. Ocimum basilicum">
+    </div>
+    <div class="field">
+      <label for="location">Location <span class="optional">(optional)</span></label>
+      <input id="location" name="location" type="text" maxlength="120" value="{{ values.location }}"
+             placeholder="e.g. Club room window">
+    </div>
+    <div class="field">
+      <label for="light_needs">Light needs</label>
+      <select id="light_needs" name="light_needs">
+        {% for key, label in light_needs.items() %}
+          <option value="{{ key }}" {% if values.light_needs == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="watering_interval_days">Watering interval (days) <span class="required">*</span></label>
+      <input id="watering_interval_days" name="watering_interval_days" type="number" min="1" max="365" step="1"
+             required value="{{ values.watering_interval_days }}">
+      <p class="field-hint">Used to show when the plant is due for watering.</p>
+    </div>
+    <div class="field">
+      <label for="acquired_on">Acquired on <span class="optional">(optional)</span></label>
+      <input id="acquired_on" name="acquired_on" type="date" value="{{ values.acquired_on }}">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="notes">Notes <span class="optional">(optional)</span></label>
+    <textarea id="notes" name="notes" rows="3" maxlength="2000"
+              placeholder="Anything the next caregiver should know…">{{ values.notes }}</textarea>
+  </div>
+
+  <fieldset class="photo-fieldset">
+    <legend>Photo <span class="optional">(optional)</span></legend>
+    {% if mode == "edit" and plant.has_photo %}
+      <div class="current-photo">
+        <img id="photo-preview" src="{{ url_for('plants.plant_photo', plant_id=plant.id, v=plant.photo_cache_key) }}"
+             alt="Current photo of {{ plant.name }}">
+        <div>
+          <p class="current-photo-label">Current photo</p>
+          <p class="field-hint">Uploading a new photo replaces this one. The current photo stays available in the
+            <a href="{{ url_for('plants.photo_history', plant_id=plant.id) }}">photo history</a>.</p>
+        </div>
+      </div>
+    {% else %}
+      <img id="photo-preview" class="preview-image" alt="Selected photo preview" hidden>
+    {% endif %}
+    <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" data-preview="photo-preview">
+    <p class="field-hint">JPG, PNG or WebP, up to {{ max_upload_mb }} MB.</p>
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{% if mode == "create" %}Register plant{% else %}Save changes{% endif %}</button>
+    <a class="btn btn-ghost" href="{% if mode == 'edit' %}{{ url_for('plants.plant_detail', plant_id=plant.id) }}{% else %}{{ url_for('main.index') }}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

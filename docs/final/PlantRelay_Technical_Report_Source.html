@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PlantRelay Technical Report</title>
+<style>
+@page { size: A4; margin: 2.0cm 2.0cm 1.9cm 2.0cm; }
+body { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.13; color: #1f2a33; }
+h1 { color: #153a5b; font-size: 17pt; margin: 0 0 7pt 0; border-bottom: 1.2pt solid #2e7d57; padding-bottom: 3pt; }
+h2 { color: #1d5b45; font-size: 12pt; margin: 9pt 0 3pt 0; }
+h3 { color: #244b6b; font-size: 10.8pt; margin: 7pt 0 2pt 0; }
+p { margin: 3pt 0 4pt 0; text-align: justify; }
+ul, ol { margin: 3pt 0 5pt 17pt; padding: 0; }
+li { margin: 1pt 0; text-align: justify; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 6pt 0; font-size: 8.6pt; }
+th { background: #e7eef5; color: #17324d; font-weight: bold; text-align: left; }
+th, td { border: 0.6pt solid #9aabb8; padding: 2.6pt 4pt; vertical-align: top; }
+code { font-family: Consolas, 'Courier New', monospace; font-size: 9.2pt; color: #193d59; }
+.cover { text-align: center; padding-top: 38pt; }
+.cover .uni { font-size: 13pt; color: #3e5366; line-height: 1.35; }
+.cover h1 { border: none; font-size: 30pt; margin: 30pt 0 0 0; padding: 0; }
+.cover h2 { color: #315d7a; font-size: 16pt; margin: 6pt 0 18pt 0; }
+.cover .kind { font-size: 14pt; font-weight: bold; color: #1d5b45; margin-top: 6pt; }
+.cover table { width: 88%; margin: 20pt auto 12pt auto; font-size: 8.5pt; }
+.cover .muted { color: #596a77; font-size: 9pt; }
+.muted { color: #596a77; font-size: 9pt; }
+.callout { background: #edf5f1; border-left: 3.5pt solid #2e7d57; padding: 6pt 8pt; margin: 6pt 0; }
+.figure { text-align: center; margin: 7pt 0 4pt 0; page-break-inside: avoid; }
+.figure img { width: 96%; }
+.caption { color: #4c5964; font-size: 8.7pt; font-style: italic; text-align: center; margin-top: 2pt; }
+.break { page-break-before: always; }
+.small { font-size: 8.8pt; }
+.refs li { margin-bottom: 3pt; font-size: 9.2pt; overflow-wrap: anywhere; }
+.nobreak { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="uni"><strong>Alamein International University</strong><br>
+  Faculty of Computer Science &amp; Engineering<br>
+  CSE363 — Cloud Computing</div>
+  <h1>PlantRelay</h1>
+  <h2>A Shared Plant-Care and Handover Tracker on AWS</h2>
+  <div class="kind">Technical Report</div>
+  <p class="muted">Design, containerisation, AWS deployment, security, testing and operations</p>
+
+  <table>
+    <tr><th>Team member</th><th>Student ID</th><th>Role in proposal</th></tr>
+    <tr><td>Ahmed Mohamed Fawzy</td><td>23101889</td><td>Solution Architect &amp; Research Lead</td></tr>
+    <tr><td>Belal Ashraf Mostafa Zaki</td><td>23101559</td><td>AWS Compute &amp; Networking Lead</td></tr>
+    <tr><td>Mahmoud Esmail Elsaid</td><td>23101596</td><td>IAM &amp; Storage Lead</td></tr>
+    <tr><td>Ahmed Tharwat Abdelhamed</td><td>23101351</td><td>Docker &amp; Deployment Lead</td></tr>
+    <tr><td>Abdelrahman Sameh Atta</td><td>23101576</td><td>AWS CLI, Automation &amp; Cost Lead</td></tr>
+    <tr><td>Ahmed Mahmoud</td><td>22101289</td><td>Testing &amp; Documentation Lead</td></tr>
+  </table>
+
+  <p><strong>Deployment:</strong> AWS Academy Learner Lab, <code>us-east-1</code></p>
+  <p><strong>Date:</strong> 20 December 2026</p>
+  <p class="muted">Roles are taken from the original project proposal. Contribution details and signatures are maintained separately.</p>
+</div>
+
+<p class="break">&nbsp;</p>
+
+<h1>Executive Summary</h1>
+<p>PlantRelay is a cloud-hosted shared plant-care and handover tracker. It gives a group of caretakers one place to record what each plant needs, who performed which care activity, and what the plant looked like at different times. The application supports two complete workflows: registering or updating a plant with an optional photograph and care history, and retrieving plant information, care records and earlier photo versions.</p>
+<p>The system uses Python 3.12, Flask and Gunicorn for the web tier, PostgreSQL 16 for structured data, and Docker Compose for orchestration. Photographs are stored in a private, versioned Amazon S3 bucket and served to browsers through short-lived SigV4 presigned URLs. Plant and care records are stored in PostgreSQL on a dedicated encrypted 20 GiB EBS data volume, separate from the instance root volume. The deployment runs on a single Amazon Linux 2023 <code>t3.micro</code> instance in a custom VPC in <code>us-east-1</code>, with a public subnet for the web tier and a private subnet whose route table has no Internet path.</p>
+<p>The implementation is supported by reusable Bash and PowerShell automation for provisioning, deployment, inventory, snapshot and restore verification, backup, evidence collection and teardown. The recorded test evidence includes 84 automated tests, a 21-check local end-to-end HTTP smoke test, 20 local Docker infrastructure checks and a 21-check AWS smoke test. A measured container comparison reduced the runtime image from 1.76 GB to 325 MB and the clean build time from 188.2 s to 69.3 s. On the current live deployment (20 December 2026), the application is reachable at <code>http://54.89.244.106/</code>, <code>/health</code> reports database and S3 storage as healthy, the resource inventory reports no missing or mismatched resources, and a 19-check smoke test passed with four example plants and their photos present.</p>
+<div class="callout"><strong>Scope.</strong> This is a course-scale, single-instance deployment. It deliberately excludes user accounts, TLS, a load balancer and a managed database. Those limitations, and the operational procedures that mitigate them, are stated explicitly in Section 8.</div>
+
+<h1>1. Introduction and Objectives</h1>
+<h2>1.1 Problem statement</h2>
+<p>Plants in shared spaces are usually cared for by several people. When responsibility changes, the next caretaker may not know when a plant was last watered, what species it is, where it stands, or what it looked like before. This information is often scattered across chat messages, photographs and memory. The result is duplicated watering, missed care and ambiguous handovers. PlantRelay provides a small shared record that makes the current state and the recent history of each plant visible to every caretaker.</p>
+
+<h2>1.2 Objectives</h2>
+<ul>
+  <li>Implement a usable web application with two workflows: register/update a plant and record care, and retrieve plant details, care history and photo history.</li>
+  <li>Persist structured data in PostgreSQL and photographs as versioned objects in Amazon S3 with controlled access.</li>
+  <li>Deploy two cooperating containers on Linux EC2 inside a custom VPC, respecting AWS Academy Learner Lab limits.</li>
+  <li>Separate application data from the instance lifecycle by using a dedicated EBS data volume, and demonstrate snapshot-based recovery.</li>
+  <li>Package the application with a student-authored multi-stage Docker image and quantify at least two improvements over a baseline.</li>
+  <li>Automate provisioning, deployment, backup, restore verification, evidence collection and teardown with reviewable scripts.</li>
+</ul>
+
+<h2>1.3 Scope and constraints</h2>
+<p>The course brief does not require user accounts, so PlantRelay has no login. Care records carry a free-text “Performed by” field, and anyone who can reach the site can view or change data. The deployment is intentionally single-instance and single-AZ. Learner Lab restrictions also rule out NAT Gateway, custom IAM roles and some managed services. These are known trade-offs, not accidental omissions; Section 8 records the production path that would address them.</p>
+
+<h1>2. Requirements and Design</h1>
+<h2>2.1 Functional requirements</h2>
+<table>
+  <tr><th style="width:9%">ID</th><th>Requirement</th></tr>
+  <tr><td>F1</td><td>Register a plant with name, species, location, light needs, watering interval, acquired date, notes and an optional photo.</td></tr>
+  <tr><td>F2</td><td>Show a dashboard of all plants ordered by watering urgency, with a clear status label for each plant.</td></tr>
+  <tr><td>F3</td><td>Show a plant’s details, current photo, care history and next watering status.</td></tr>
+  <tr><td>F4</td><td>Record a care activity (watering, fertilizing, pruning, repotting, misting or other) with a UTC date/time, performer and optional notes.</td></tr>
+  <tr><td>F5</td><td>Edit plant details, replace the photo, and edit or delete individual care records.</td></tr>
+  <tr><td>F6</td><td>Browse earlier photo versions and restore a selected version as the current photo while preserving history.</td></tr>
+  <tr><td>F7</td><td>Delete a plant together with its care records and every stored photo version.</td></tr>
+  <tr><td>F8</td><td>Expose <code>GET /health</code> reporting application, database and storage status.</td></tr>
+</table>
+
+<h2>2.2 Non-functional requirements</h2>
+<ul>
+  <li><strong>Security:</strong> CSRF protection on state-changing forms; server-side validation; upload validation by magic bytes and extension; strict Content-Security-Policy; no public database port; private S3 bucket with Block Public Access; short-lived presigned URLs; no permanent AWS access keys.</li>
+  <li><strong>Reliability:</strong> container health checks; ordered startup after the database is healthy; restart policy; database reconnection after an outage; data stored on an independent EBS volume with snapshot backup.</li>
+  <li><strong>Operability and cost:</strong> readable logs, a health endpoint, an operations snapshot script, a runbook and a complete teardown path. The design avoids NAT Gateway, load balancer and RDS charges.</li>
+</ul>
+
+<h2>2.3 Technology choices</h2>
+<table>
+  <tr><th style="width:17%">Layer</th><th style="width:35%">Choice</th><th>Reason</th></tr>
+  <tr><td>Web tier</td><td>Python 3.12, Flask 3.1, Jinja2, Gunicorn 27</td><td>Simple server-rendered application; no separate frontend toolchain; production WSGI server.</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 16 (<code>postgres:16-alpine</code>), SQLAlchemy 2, psycopg 3</td><td>Relational integrity, foreign keys, transactions and a small official image.</td></tr>
+  <tr><td>Photo storage</td><td>Storage abstraction: local filesystem for development; Amazon S3 with boto3 on AWS</td><td>Same application code in both environments; local tests need no AWS account.</td></tr>
+  <tr><td>Forms and security</td><td>Flask-WTF, server-side validation, image sniffing, strict CSP</td><td>Protects a shared application without adding an authentication system that the brief does not require.</td></tr>
+  <tr><td>Packaging</td><td>Multi-stage Dockerfile, Compose base/aws/test overlays</td><td>Reproducible builds, non-root runtime and a clear local/AWS configuration split.</td></tr>
+  <tr><td>Automation</td><td>AWS CLI, Bash scripts, PowerShell reconnect helper</td><td>Repeatable, reviewable infrastructure operations and text evidence.</td></tr>
+</table>
+
+<h1>3. Architecture and Data Flow</h1>
+<div class="figure"><img src="PlantRelay_Technical_Report_Architecture.png" alt="PlantRelay current AWS architecture"></div>
+<p class="caption">Figure 1. Current deployed AWS architecture (20 December 2026): public and private subnets, EC2 web host, PostgreSQL on a dedicated encrypted EBS volume, private versioned S3 photo bucket and restricted security-group paths.</p>
+
+<h2>3.1 Request path</h2>
+<p>A caretaker’s browser sends HTTP requests to the EC2 instance’s public IPv4 address. Traffic enters the VPC <code>10.0.0.0/16</code> through an Internet Gateway into the public subnet <code>10.0.1.0/24</code>, whose route table sends <code>0.0.0.0/0</code> to the gateway. The security group admits TCP 80 from the Internet and TCP 22 only from the administrator’s current public IP in <code>/32</code> form. There is no inbound rule for port 5432. Docker publishes host port 80 to the web container’s port 8000, where Gunicorn serves Flask.</p>
+
+<h2>3.2 Container cooperation</h2>
+<p>Compose runs two services on a user-defined bridge network named <code>plantrelay-internal</code>. The <code>web</code> service is built from the multi-stage image and runs as non-root user <code>app</code> (uid 1001). It connects to PostgreSQL at <code>db:5432</code> over the Compose network. The <code>db</code> service uses <code>postgres:16-alpine</code> and declares no <code>ports:</code> mapping, so PostgreSQL is unreachable from the host or the Internet. Compose starts the web service only after the database health check (<code>pg_isready</code>) passes. Both services define health checks and <code>restart: unless-stopped</code>.</p>
+
+<h2>3.3 Storage split</h2>
+<p>Structured data lives in PostgreSQL on a dedicated 20 GiB encrypted <code>gp3</code> EBS volume mounted at <code>/mnt/plantrelay-data</code>. The volume is created in the same Availability Zone as the instance, formatted ext4 on first boot if necessary, and mounted by filesystem UUID through <code>/etc/fstab</code>. The database directory and uploads directory are bind-mounted into the containers by the AWS Compose overlay. Photographs live in a private S3 bucket named <code>plantrelay-photos-&lt;account&gt;-&lt;region&gt;</code> with versioning, all four Block Public Access settings and default SSE-S3 encryption. The application reaches S3 through the EC2 instance profile and IMDSv2; browsers receive only presigned URLs valid for 300 seconds.</p>
+
+<h2>3.4 Network isolation</h2>
+<p>A second subnet, <code>10.0.2.0/24</code>, has a route table containing only the VPC-local route. There is no route to the Internet Gateway and no NAT Gateway. The private subnet is not used by the current application; it satisfies the network-isolation design requirement and reserves space for future internal services. Database isolation is enforced at three independent levels: no host port, no security-group rule, and no route from the private subnet to the Internet.</p>
+
+<h2>3.5 Deployment automation</h2>
+<p>The numbered scripts in <code>deploy/aws/</code> provide provisioning (<code>01</code>), application deployment (<code>02</code>), snapshots (<code>03</code>), restore verification (<code>04</code>), evidence collection (<code>05</code>) and teardown (<code>99</code>). The reusable wrappers <code>connect.sh</code>, <code>check-resources.sh</code>, <code>deploy.sh</code>, <code>backup.sh</code>, <code>restore.sh</code> and <code>reconnect.ps1</code> add read-only inventory, guarded reuse of existing resources, backup and recovery workflows. Resource identifiers are stored in a git-ignored state file; credentials and the private key remain outside the repository.</p>
+
+<h1>4. Implementation</h1>
+<h2>4.1 Application structure and data model</h2>
+<p>The application is a Flask app factory with three route modules: <code>main</code> (dashboard and health), <code>plants</code> (register, detail, edit, delete, photo upload/view/history/restore) and <code>care_logs</code> (add, edit, delete). Two SQLAlchemy models represent <code>Plant</code> and <code>CareLog</code>; each care log references a plant with <code>ON DELETE CASCADE</code>. The care module derives each plant’s watering status from its configured interval and its latest watering log. The dashboard groups and sorts plants by urgency: never watered, overdue, due today and healthy.</p>
+
+<h2>4.2 Validation and web security</h2>
+<p>Validation is centralised in <code>app/validation.py</code>: required fields, length limits, watering intervals from 1 to 365 days, whitelisted light and care categories, and UTC date/time parsing. Image uploads are checked in <code>app/images.py</code>: the first bytes must match JPEG, PNG or WebP magic signatures, and the extension must agree with the detected format. SVG, GIF, empty files and files above the configured size limit are rejected. Every state-changing form carries a Flask-WTF CSRF token. Responses include a strict Content-Security-Policy without inline scripts or styles, <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code> and <code>Referrer-Policy: same-origin</code>. Custom error handlers avoid exposing stack traces.</p>
+
+<h2>4.3 Photo storage abstraction</h2>
+<p><code>app/storage.py</code> defines a common interface with two implementations. <code>LocalStorage</code> writes timestamped files under <code>uploads/plants/&lt;id&gt;/versions/</code>; the newest file is current and restoring an older version copies its bytes into a new timestamped file, preserving history. <code>S3Storage</code> uses the stable key <code>plants/&lt;id&gt;/photo</code> with <code>ServerSideEncryption=AES256</code>. Because the key is stable and bucket versioning is enabled, every replacement creates a new object version. Listing uses <code>list_object_versions</code>; restoring issues a server-side <code>CopyObject</code> with <code>CopySource.VersionId</code> set to the selected version, creating a new current version while retaining all earlier versions. Deleting a plant removes every version and delete marker. Photo retrieval returns a 302 redirect to a presigned GET URL generated with AWS Signature Version 4 and a 300-second expiry, with <code>Cache-Control: no-store</code>. The boto3 client explicitly uses <code>signature_version="s3v4"</code> and bounded timeouts with standard retries.</p>
+
+<h2>4.4 Container image and Compose</h2>
+<p>The Dockerfile has three stages. The <code>builder</code> stage creates a virtual environment in <code>/opt/venv</code> from <code>requirements.txt</code>. The <code>test</code> stage adds development dependencies and is used only by <code>compose.test.yaml</code> to run pytest. The <code>runtime</code> stage starts from <code>python:3.12-slim</code>, copies only the virtual environment and application code, creates the non-root <code>app</code> user, declares a health check against <code>/health</code>, and starts the application through <code>init_db</code> followed by Gunicorn (2 workers × 2 threads, gthread). <code>.dockerignore</code> excludes environment files, keys, virtual environments, caches, evidence and deployment scripts while retaining tests and development requirements for the test stage.</p>
+<p><code>compose.yaml</code> defines the two services, health checks, restart policy, internal network and local named volumes. <code>compose.aws.yaml</code> overrides only the storage locations with bind mounts from <code>/mnt/plantrelay-data</code>. <code>compose.test.yaml</code> selects the test target and runs pytest. This keeps the local and AWS deployments on the same application image while respecting the different persistence models.</p>
+
+<h2>4.5 Measured image optimisation</h2>
+<table>
+  <tr><th style="width:28%">Metric</th><th>Baseline (<code>Dockerfile.baseline</code>)</th><th>Optimised (<code>Dockerfile</code>)</th><th>Change</th></tr>
+  <tr><td>Base image</td><td><code>python:3.12</code> (full)</td><td><code>python:3.12-slim</code></td><td>—</td></tr>
+  <tr><td>Stages</td><td>1</td><td>3 (builder, test, runtime)</td><td>—</td></tr>
+  <tr><td>Runtime user</td><td>root</td><td><code>app</code> (uid 1001)</td><td>non-root</td></tr>
+  <tr><td>Image size</td><td>1.76 GB (1,682.4 MB)</td><td>325 MB (310.1 MB)</td><td><strong>−81.5%</strong></td></tr>
+  <tr><td>Clean build time</td><td>188.2 s</td><td>69.3 s</td><td><strong>−63.2%</strong></td></tr>
+  <tr><td>Filesystem layers</td><td>11</td><td>8</td><td>−3</td></tr>
+</table>
+<p class="small">Both images were built with <code>--no-cache</code> on the same Windows/Docker environment on 17 December 2026. Build times depend on hardware and network; image sizes depend on the base tags at build time.</p>
+
+<h2>4.6 Provisioning and deployment workflow</h2>
+<p><code>01-provision.sh</code> creates the VPC, both subnets, Internet Gateway, route tables, security group, private S3 bucket, EC2 instance and separate EBS data volume. The instance uses the latest Amazon Linux 2023 x86_64 AMI, <code>t3.micro</code>, the lab key pair <code>vockey</code>, the pre-provisioned <code>LabInstanceProfile</code>, IMDSv2 with a hop limit of 2, and an encrypted 8 GiB gp3 root volume. Cloud-init installs Docker Engine, the Compose plugin and buildx, configures log rotation, mounts the EBS volume and writes a bootstrap-done sentinel.</p>
+<p><code>02-deploy-app.sh</code> refreshes the public IP, waits for SSH and the sentinel, copies only application files with <code>tar</code> over SSH, generates <code>/opt/plantrelay/.env</code> with random secrets only if it does not already exist, builds and starts the Compose stack with the AWS overlay, and polls <code>/health</code>. Redeployments preserve the remote environment file and database password.</p>
+
+<h1>5. AWS Deployment and Network Security</h1>
+<h2>5.1 Current deployed inventory</h2>
+<p>The current deployment was provisioned on 20 December 2026 in AWS Academy Learner Lab account <code>785104128475</code>. The resource inventory reports every managed resource present and matching the configuration.</p>
+<table>
+  <tr><th style="width:21%">Resource</th><th>Configuration</th><th style="width:30%">Identifier</th></tr>
+  <tr><td>Region / AZ</td><td>US East (N. Virginia), <code>us-east-1a</code></td><td><code>us-east-1</code></td></tr>
+  <tr><td>VPC</td><td><code>10.0.0.0/16</code></td><td><code>vpc-03e229d635b37c3aa</code></td></tr>
+  <tr><td>Public subnet / route</td><td><code>10.0.1.0/24</code>; <code>0.0.0.0/0</code> to Internet Gateway</td><td><code>subnet-0c4810af6ee3a1e42</code>; <code>rtb-01374dc34c8bc9592</code></td></tr>
+  <tr><td>Private subnet / route</td><td><code>10.0.2.0/24</code>; VPC-local route only, no NAT/IGW route</td><td><code>subnet-0efffc51651836814</code>; <code>rtb-071fd37330ca970f0</code></td></tr>
+  <tr><td>Internet Gateway</td><td>Attached to the project VPC</td><td><code>igw-0d181c73a53676ded</code></td></tr>
+  <tr><td>Security group</td><td>TCP 80 from <code>0.0.0.0/0</code>; TCP 22 from administrator <code>/32</code>; no database port</td><td><code>sg-03e9c631f87253e13</code></td></tr>
+  <tr><td>EC2 instance</td><td>Running <code>t3.micro</code>, Amazon Linux 2023, key <code>vockey</code>, profile <code>LabInstanceProfile</code>; <code>http://54.89.244.106/</code></td><td><code>i-03bbb1fdf3a7a07be</code></td></tr>
+  <tr><td>EBS data volume</td><td>20 GiB <code>gp3</code>, encrypted, attached as <code>/dev/sdf</code>, mounted at <code>/mnt/plantrelay-data</code></td><td><code>vol-090eba9ddbe3eaf36</code></td></tr>
+  <tr><td>S3 bucket</td><td>Private, versioned, SSE-S3, Block Public Access enabled</td><td><code>plantrelay-photos-785104128475-us-east-1</code></td></tr>
+</table>
+
+<h2>5.2 Network security controls</h2>
+<p>The public path is limited to HTTP. SSH is restricted to the administrator’s current public address, and the deploy scripts can update that single <code>/32</code> rule when the network changes. PostgreSQL has no host port and no security-group ingress. The private route table contains only <code>10.0.0.0/16 → local</code>. On the running host, <code>docker compose port db 5432</code> reports no published port and <code>docker inspect</code> shows a null host binding, while the web container connects successfully to <code>db:5432</code> on the internal bridge. These checks demonstrate that database access is constrained at the container, security-group and routing layers.</p>
+
+<h2>5.3 Deployment challenges and fixes</h2>
+<ul>
+  <li><strong>Buildx version on AL2023.</strong> Compose v5 requires buildx 0.17 or newer, but the Amazon Linux repository provided an older buildx. The bootstrap now installs the latest official buildx release. The current host was updated to buildx v0.39.1 before the successful build.</li>
+  <li><strong>Cloud-init pipe failure.</strong> The buildx tag lookup piped <code>curl</code> into <code>grep -m1</code> under <code>pipefail</code>. When <code>grep</code> closed the pipe early, <code>curl</code> exited 23 and aborted the bootstrap. The script now reads the API response into a variable before extracting the tag.</li>
+  <li><strong>EBS attach timing.</strong> Provisioning attaches the data volume after EC2 status checks, which can take several minutes. The first-boot disk wait was raised from 120 s to 600 s so the mount does not fail on a slow launch.</li>
+  <li><strong>Windows/Git Bash compatibility.</strong> The deployment was operated from Git Bash on Windows. A small wrapper strips the AWS CLI v2-only <code>--no-cli-pager</code> flag for the installed CLI v1, disables MSYS path rewriting for AWS values such as <code>/dev/sdf</code>, and converts <code>file://</code> user-data paths to Windows paths.</li>
+  <li><strong>Earlier live-run fixes retained.</strong> Application directory ownership, Docker group membership, <code>sudo</code> for restored-volume inspection and following the S3 presigned redirect in the smoke test were already corrected in the repository.</li>
+</ul>
+
+<h1>6. Security, IAM and Data Protection</h1>
+<p><strong>Credentials.</strong> The operator uses temporary Learner Lab CLI credentials kept outside the repository and refreshed when the lab session expires. The EC2 workload uses the pre-provisioned instance profile through IMDSv2; the hop limit of 2 allows containers to reach the metadata service. No permanent access keys, private keys or environment secrets are embedded in source, the image or the submitted repository.</p>
+<p><strong>Least privilege.</strong> The workload only needs read, write, list-versions and delete-versions permission on <code>plants/*</code> in the photo bucket. Learner Lab restricts creation of custom roles and policies, so the broad pre-provisioned <code>LabRole</code> is used in practice. The scoped policy that a production deployment should attach is documented in <code>docs/IAM_MATRIX.md</code>; the gap is stated rather than hidden.</p>
+<p><strong>Data protection.</strong> The S3 bucket is private, versioned and encrypted with SSE-S3; all four Block Public Access flags are enabled and no bucket policy grants public access. Unsigned requests to a raw object URL were denied with HTTP 403, while the application’s presigned URL returned the photo. The EBS data volume is encrypted and is not reachable over the network. Database backups and snapshots contain application data and must be stored and shared carefully.</p>
+<p><strong>Application hardening.</strong> CSRF tokens cover all POST forms; uploads are validated by content and extension; SVG is rejected; upload size limits and a 413 handler are present; CSP, frame denial, <code>nosniff</code> and a same-origin referrer policy are applied; secrets are excluded from Git and Docker build contexts. Known gaps are the absence of authentication and TLS, both of which are outside the course brief but would be required for public production use.</p>
+
+<h1>7. Testing and Results</h1>
+<p>Testing combines automated pytest tests, an end-to-end HTTP smoke test, a local Docker infrastructure rehearsal and live AWS verification. Results are reported only where a command or captured output exists; the evidence index is in Appendix B.</p>
+<table>
+  <tr><th style="width:24%">Test</th><th style="width:18%">Result</th><th>What was verified</th></tr>
+  <tr><td>Automated pytest suite</td><td>84 passed in 21.19 s (recorded 17 Dec 2026)</td><td>Watering status, validation, image sniffing, plant and care routes, health contract, security headers, CSRF rejection, S3 backend against moto (versioning, SSE-S3, SigV4, restore, deletion).</td></tr>
+  <tr><td>Local HTTP smoke test</td><td>21/21 passed</td><td>Register with photo, care log, edit, replace photo, list versions, restore, delete and 404.</td></tr>
+  <tr><td>Local Docker verification</td><td>20/20 passed</td><td>Container cooperation, no published database port, persistence across container recreation and Compose down/up, crash restart and database-outage recovery.</td></tr>
+  <tr><td>AWS smoke test (18 Dec)</td><td>21/21 passed</td><td>Full workflow against the EC2 public URL with real S3 storage.</td></tr>
+  <tr><td>AWS smoke test (20 Dec, current)</td><td>19/19 passed</td><td>Health, dashboard, registration, care history, edit, photo replacement, version restore and dashboard listing on the current deployment.</td></tr>
+  <tr><td>EBS snapshot and restore</td><td>Passed on the 18 Dec deployment</td><td>Completed encrypted 20 GiB snapshot restored to a new volume; PostgreSQL 16 data intact (6 plants, 13 care logs); temporary volume removed; live volume untouched.</td></tr>
+  <tr><td>S3 protection</td><td>Passed</td><td>Versioning enabled, Block Public Access on, SSE-S3, no bucket policy, presigned redirect with 300 s expiry, unsigned object request HTTP 403.</td></tr>
+  <tr><td>Failure recovery</td><td>Passed</td><td>Database stop produced HTTP 503; database start restored HTTP 200 without restarting the web container. A real Gunicorn crash was restarted automatically in 6.4 s locally.</td></tr>
+  <tr><td>Current resource inventory</td><td>READY</td><td>All ten managed resource groups present, no duplicates and no configuration mismatches; <code>/health</code> reports <code>database=ok</code> and <code>storage=s3</code>.</td></tr>
+</table>
+<p>The current live site contains the four synthetic example plants (Basil, Snake Plant, Golden Pothos and Peace Lily) created through the normal web forms, each with an illustration photo; the first three also have care histories. The smoke-test plant was deleted through the application after verification, leaving only the demonstration data. The deployment uses the same code paths as a real user’s browser session, so the checks cover validation, CSRF, storage, versioning and rendering rather than only unit-level functions.</p>
+
+<h1>8. Operations, Recovery, Cost and Limitations</h1>
+<h2>8.1 Backup and recovery</h2>
+<p>The data volume can be snapshotted with <code>03-snapshot.sh</code>, optionally stopping the database briefly with <code>--quiesce</code> for a cleaner filesystem image. <code>04-restore-verify.sh</code> restores a snapshot to a new temporary volume, mounts it, verifies the PostgreSQL version and row counts, and removes only the temporary volume. <code>backup.sh</code> additionally streams a <code>pg_dump</code> to a protected local directory. <code>restore.sh --replace-live</code> supports a deliberate live swap, requires typing <code>RESTORE</code>, and keeps the previous volume detached for rollback. S3 versioning provides the equivalent history protection for photographs.</p>
+
+<h2>8.2 Day-2 operations</h2>
+<p>The runbook covers stopping EC2 to conserve lab credit, starting it again (the public IPv4 address changes), refreshing the SSH <code>/32</code> rule, redeploying the current application, reading container logs, and running <code>scripts/ops-check.sh</code> for a read-only operational snapshot. <code>check-resources.sh</code> inventories the deployment without changing it; <code>deploy.sh --dry-run</code> prints the planned action; <code>reconnect.ps1</code> can start a stopped instance, refresh the address and verify <code>/health</code>.</p>
+
+<h2>8.3 Cost awareness</h2>
+<table>
+  <tr><th style="width:34%">Scenario</th><th style="width:18%">Estimated cost</th><th>Assumption</th></tr>
+  <tr><td>One 4-hour lab session, storage kept one day</td><td>≈ $0.17</td><td>One <code>t3.micro</code>, 8 GiB root and 20 GiB data volume, one snapshot, small S3 data.</td></tr>
+  <tr><td>Seven days running continuously</td><td>≈ $3.35</td><td>Upper bound; Learner Lab normally stops the instance when the session ends.</td></tr>
+  <tr><td>Forgotten resources for a full month</td><td>≈ $14.50</td><td>730 hours of compute and public IPv4, EBS volumes, one snapshot and small S3 storage.</td></tr>
+  <tr><td>Stopped EC2, storage retained</td><td>≈ $3.24/month</td><td>Root/data volumes and snapshot continue to incur storage charges.</td></tr>
+</table>
+<p class="small">All figures are estimates from public <code>us-east-1</code> list prices, not an AWS bill or Learner Lab credit balance. Prices and actual runtime can differ.</p>
+
+<h2>8.4 Limitations and future work</h2>
+<ul>
+  <li><strong>No authentication or authorisation.</strong> Anyone who can reach the site can change data. Production use needs accounts, roles and audit logging.</li>
+  <li><strong>Single instance, single AZ.</strong> There is no replica, Auto Scaling group, load balancer or automatic failover. If the instance is deleted, recovery is a deliberate manual operation; the EBS data volume and S3 bucket are the durable assets.</li>
+  <li><strong>No HTTPS.</strong> The application is served over plain HTTP for the course demonstration; presigned S3 URLs use HTTPS. Production would add Route 53, ACM and an ALB or CloudFront.</li>
+  <li><strong>Broad lab IAM role.</strong> The pre-provisioned role is wider than least privilege; a scoped policy is documented as the target.</li>
+  <li><strong>Public IPv4 changes on stop/start.</strong> The scripts refresh it automatically; production would use DNS.</li>
+  <li><strong>No scheduled backups.</strong> Snapshots and dumps are created on demand, not by an automated schedule. A production deployment would add AWS Backup or a scheduled job.</li>
+  <li><strong>UTC everywhere.</strong> Times are stored and displayed in UTC to avoid ambiguity between caretakers.</li>
+</ul>
+
+<h1>9. Conclusion</h1>
+<p>PlantRelay delivers the two required workflows as a working Flask/PostgreSQL application packaged in a small, non-root, multi-stage container and deployed as two cooperating Compose services. The design separates structured data on a dedicated encrypted EBS volume from versioned photo objects in a private S3 bucket, restricts database access at the container, security-group and routing layers, and automates provisioning, deployment, snapshot verification, inventory, backup and teardown. The measured image comparison quantifies the container optimisation, while the recorded test evidence covers application behaviour, persistence, network isolation, S3 protection, snapshot restore and database-outage recovery. The current AWS deployment is live and healthy, and the operational scripts make the remaining manual lifecycle steps explicit. The limitations are those of a course-scale single-instance deployment; the report identifies the production changes that would remove them.</p>
+
+<p class="break">&nbsp;</p>
+<h1>References</h1>
+<ol class="refs">
+  <li>Flask Documentation. https://flask.palletsprojects.com/</li>
+  <li>SQLAlchemy 2.0 Documentation. https://docs.sqlalchemy.org/en/20/</li>
+  <li>PostgreSQL 16 Documentation. https://www.postgresql.org/docs/16/</li>
+  <li>Docker Documentation — Multi-stage builds. https://docs.docker.com/build/building/multi-stage/</li>
+  <li>Docker Documentation — Compose file reference. https://docs.docker.com/reference/compose-file/</li>
+  <li>Docker Documentation — Start containers automatically. https://docs.docker.com/engine/containers/start-containers-automatically/</li>
+  <li>Docker Documentation — Networking overview. https://docs.docker.com/engine/network/</li>
+  <li>Amazon S3 User Guide — Versioning. https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html</li>
+  <li>Amazon S3 User Guide — Presigned URLs. https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html</li>
+  <li>Amazon S3 User Guide — Block Public Access. https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html</li>
+  <li>Amazon S3 API — Signature Version 4 query parameters. https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-query-string-auth.html</li>
+  <li>Amazon EBS User Guide — Snapshots. https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html</li>
+  <li>Amazon VPC User Guide — Route tables. https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html</li>
+  <li>Amazon VPC User Guide — Security groups. https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html</li>
+  <li>Amazon EC2 User Guide — Instance metadata and user data. https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html</li>
+  <li>Amazon EC2 User Guide — IAM roles for Amazon EC2. https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html</li>
+  <li>OWASP Cheat Sheet Series — File Upload Cheat Sheet. https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html</li>
+  <li>OWASP Cheat Sheet Series — CSRF Prevention Cheat Sheet. https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html</li>
+</ol>
+
+<p class="break">&nbsp;</p>
+<h1>Appendix A — Reproduction and Current Inventory</h1>
+<p>The deployment is reproducible from <code>deploy/aws/config.env</code> and the numbered scripts. A typical reconnect or redeploy after a Learner Lab session change is:</p>
+<pre class="small">cd deploy/aws
+bash ./connect.sh
+bash ./check-resources.sh
+bash ./deploy.sh --dry-run
+bash ./deploy.sh</pre>
+<p><code>deploy.sh</code> discovers existing resources first. It refuses to rerun first-time provisioning over a partial deployment, asks before starting EC2 or rebuilding the application, and preserves the remote environment file and database. <code>99-teardown.sh</code> is separate and destructive; it is not part of normal reconnect or redeploy.</p>
+<table>
+  <tr><th style="width:30%">Current value</th><th>Observed</th></tr>
+  <tr><td>Application URL</td><td><code>http://54.89.244.106/</code></td></tr>
+  <tr><td>Health endpoint</td><td><code>{"database":"ok","status":"ok","storage":"s3"}</code></td></tr>
+  <tr><td>AWS account / region</td><td><code>785104128475</code> / <code>us-east-1</code></td></tr>
+  <tr><td>Instance</td><td><code>i-03bbb1fdf3a7a07be</code> (<code>t3.micro</code>, <code>us-east-1a</code>)</td></tr>
+  <tr><td>Data volume</td><td><code>vol-090eba9ddbe3eaf36</code> (20 GiB <code>gp3</code>, encrypted)</td></tr>
+  <tr><td>Photo bucket</td><td><code>plantrelay-photos-785104128475-us-east-1</code></td></tr>
+</table>
+
+<h1>Appendix B — Evidence Index</h1>
+<table>
+  <tr><th style="width:38%">Topic</th><th>Location</th></tr>
+  <tr><td>Application tests and local evidence</td><td><code>evidence/local/</code> (pytest, smoke test, Docker verification, image builds)</td></tr>
+  <tr><td>AWS CLI and runtime evidence</td><td><code>evidence/aws/</code> and <code>evidence/aws/submission-2026-12-18/</code></td></tr>
+  <tr><td>Architecture description</td><td><code>docs/ARCHITECTURE.md</code>; diagram source <code>docs/architecture.mmd</code></td></tr>
+  <tr><td>Design decisions and alternatives</td><td><code>docs/DECISIONS.md</code></td></tr>
+  <tr><td>Test plan and recorded results</td><td><code>docs/TEST_PLAN.md</code>, <code>docs/TEST_RESULTS.md</code></td></tr>
+  <tr><td>AWS runbook and recovery</td><td><code>docs/AWS_DEPLOYMENT_RUNBOOK.md</code>, <code>docs/AWS_REDEPLOYMENT_GUIDE.md</code></td></tr>
+  <tr><td>IAM matrix and cost estimate</td><td><code>docs/IAM_MATRIX.md</code>, <code>docs/COST_ESTIMATE.md</code></td></tr>
+</table>
+</body>
+</html>

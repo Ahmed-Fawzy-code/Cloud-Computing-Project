@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Photo history · {{ plant.name }} · PlantRelay{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('main.index') }}">Plants</a>
+  <span aria-hidden="true">/</span>
+  <a href="{{ url_for('plants.plant_detail', plant_id=plant.id) }}">{{ plant.name }}</a>
+  <span aria-hidden="true">/</span>
+  <span>Photo history</span>
+</nav>
+
+<div class="page-head">
+  <h1>Photo history</h1>
+  <p class="page-subtitle">
+    {% if storage_backend == 's3' %}
+      Every uploaded photo is stored as a separate version of the same object in Amazon S3. Restoring a version copies it back as the newest version, so nothing is lost.
+    {% else %}
+      Every uploaded photo is kept as a timestamped version on disk. Restoring a version saves it again as the newest version, so nothing is lost.
+    {% endif %}
+  </p>
+</div>
+
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+{% if plant.has_photo and versions %}
+<div class="history-layout">
+  <div class="card history-current">
+    <h2 class="card-title">Current photo</h2>
+    <img class="detail-photo" src="{{ url_for('plants.plant_photo', plant_id=plant.id, v=plant.photo_cache_key) }}"
+         alt="Current photo of {{ plant.name }}">
+  </div>
+  <div class="card">
+    <h2 class="card-title">Versions <span class="count-pill">{{ versions|length }}</span></h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Version</th>
+            <th scope="col">Saved</th>
+            <th scope="col">Size</th>
+            <th scope="col">Status</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for version in versions %}
+          <tr>
+            <td><code title="{{ version.version_id }}">{{ version.version_id[:14] }}{% if version.version_id|length > 14 %}…{% endif %}</code></td>
+            <td>{{ version.saved_at|dt }}</td>
+            <td>{% if version.size is not none %}{{ version.size|filesizeformat }}{% else %}—{% endif %}</td>
+            <td>
+              {% if version.is_current %}
+                <span class="badge status-ok">Current</span>
+              {% else %}
+                <span class="badge badge-neutral">Previous</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if version.is_current %}
+                <span class="muted">—</span>
+              {% else %}
+                <form method="post" action="{{ url_for('plants.restore_photo_version', plant_id=plant.id) }}"
+                      data-confirm="Restore this photo version as the current photo?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="version_id" value="{{ version.version_id }}">
+                  <button type="submit" class="btn btn-small btn-ghost">Restore</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <p class="empty-icon" aria-hidden="true">🖼️</p>
+  <h3>No photos stored</h3>
+  <p>Upload a photo when editing the plant to start its photo history.</p>
+  <a class="btn btn-primary" href="{{ url_for('plants.edit_plant', plant_id=plant.id) }}">Edit plant</a>
+</div>
+{% endif %}
+{% endblock %}
