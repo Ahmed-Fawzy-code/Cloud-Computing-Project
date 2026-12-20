@@ -1,0 +1,57 @@
+Generated: 2026-12-18T13:04:53Z (UTC)
+Title    : EBS data volume mounted in the instance and used by the containers (R4)
+Region   : us-east-1
+
+$ findmnt /mnt/plantrelay-data
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+TARGET               SOURCE       FSTYPE OPTIONS
+/mnt/plantrelay-data /dev/nvme1n1 ext4   rw,relatime,seclabel
+
+$ df -h /mnt/plantrelay-data /
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme1n1     20G   47M   19G   1% /mnt/plantrelay-data
+/dev/nvme0n1p1  8.0G  2.6G  5.4G  33% /
+
+$ lsblk -l -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+NAME        SIZE TYPE FSTYPE MOUNTPOINT
+nvme0n1       8G disk        
+nvme0n1p1     8G part xfs    /
+nvme0n1p127   1M part        
+nvme0n1p128  10M part vfat   /boot/efi
+nvme1n1      20G disk ext4   /mnt/plantrelay-data
+
+$ grep plantrelay-data /etc/fstab
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+UUID=a1f20283-3a03-42c7-8d23-1e099306efab /mnt/plantrelay-data ext4 defaults,nofail 0 2
+
+$ ls -ld /mnt/plantrelay-data/postgres /mnt/plantrelay-data/uploads
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+drwx------. 19   70   70 4096 Dec 18 13:03 /mnt/plantrelay-data/postgres
+drwxr-x---.  2 1001 1001 4096 Dec 18 12:48 /mnt/plantrelay-data/uploads
+
+$ docker inspect <db container> mount for /var/lib/postgresql/data
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+bind /mnt/plantrelay-data/postgres -> /var/lib/postgresql/data (rw=true)
+
+
+$ systemctl is-active docker; docker --version; docker compose version
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+active
+Docker version 25.0.14, build 0bab007
+Docker Compose version v5.8.1

@@ -1,0 +1,19 @@
+Generated: 2026-12-18T14:53:29Z (UTC)
+Region: us-east-1
+Project: plantrelay
+
+Current application availability check (read-only HTTP GET).
+
+$ curl -i --max-time 10 http://32.192.190.210/health
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Fri, 18 Dec 2026 14:53:31 GMT
+Connection: keep-alive
+Content-Type: application/json
+Content-Length: 82
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: same-origin
+Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'
+
+{"database":"ok","status":"ok","storage":"s3","time":"2026-12-18T14:53:31+00:00"}

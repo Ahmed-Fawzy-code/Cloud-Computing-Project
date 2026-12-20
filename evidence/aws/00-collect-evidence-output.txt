@@ -1,0 +1,29 @@
+
+[13:03:45] === Refreshing the instance public IP ===
+[13:03:50] Instance i-0575cd12f6b1947bc is at 32.192.190.210
+
+[13:03:50] === Collecting AWS configuration evidence ===
+[13:03:52] wrote evidence/aws/01-aws-identity.txt
+[13:04:06] wrote evidence/aws/02-network-vpc.txt
+[13:04:10] wrote evidence/aws/03-ec2-instance.txt
+[13:04:17] wrote evidence/aws/04-ebs-volumes.txt
+[13:04:29] wrote evidence/aws/05-s3-bucket.txt
+[13:04:38] wrote evidence/aws/06-iam-role.txt
+
+[13:04:38] === Collecting application and runtime evidence ===
+[13:04:39] wrote evidence/aws/07-app-http.txt
+[13:04:53] wrote evidence/aws/08-runtime-docker.txt
+[13:05:09] wrote evidence/aws/09-ebs-mount.txt
+[13:05:28] wrote evidence/aws/10-network-tests.txt
+[13:05:29] wrote evidence/aws/11-s3-presigned-redirect.txt
+
+Evidence written to evidence/aws/ (generated from real AWS API responses and the running instance).
+Files:
+  01-aws-identity.txt        07-app-http.txt
+  02-network-vpc.txt         08-runtime-docker.txt
+  03-ec2-instance.txt        09-ebs-mount.txt
+  04-ebs-volumes.txt         10-network-tests.txt
+  05-s3-bucket.txt           11-s3-presigned-redirect.txt
+  06-iam-role.txt
+
+Reminder: screenshots (EC2 console, S3 console, browser app) must be taken- see docs/EVIDENCE_CHECKLIST.md for exactly what each screenshot must show.

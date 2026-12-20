@@ -1,0 +1,92 @@
+Generated from read-only AWS CLI queries: 2026-12-18T14:41:45Z
+Region: us-east-1
+Project: plantrelay
+
+Evidence A — EC2 instance and EBS volumes
+All commands below are read-only describe calls. No resource was changed.
+
+$ aws ec2 describe-instances --instance-ids i-0575cd12f6b1947bc (selected fields)
+{
+    "InstanceId": "i-0575cd12f6b1947bc",
+    "Name": "plantrelay-web",
+    "Project": "plantrelay",
+    "State": "running",
+    "InstanceType": "t3.micro",
+    "ImageId": "ami-00f520ee0512d18fc",
+    "AvailabilityZone": "us-east-1a",
+    "VpcId": "vpc-0f17421600cc06767",
+    "SubnetId": "subnet-064cfd48b4bfce433",
+    "PrivateIpAddress": "10.0.1.68",
+    "PublicIpAddress": "32.192.190.210",
+    "KeyName": "vockey",
+    "IamInstanceProfile": "arn:aws:iam::751845968423:instance-profile/LabInstanceProfile",
+    "MetadataOptions": {
+        "State": "applied",
+        "HttpTokens": "required",
+        "HttpPutResponseHopLimit": 2,
+        "HttpEndpoint": "enabled",
+        "HttpProtocolIpv6": "disabled",
+        "InstanceMetadataTags": "disabled"
+    },
+    "BlockDevices": [
+        {
+            "Device": "/dev/xvda",
+            "VolumeId": "vol-0380e37efe85c4d87",
+            "DeleteOnTermination": true
+        },
+        {
+            "Device": "/dev/sdf",
+            "VolumeId": "vol-07d5837f82a0fbbf6",
+            "DeleteOnTermination": false
+        }
+    ]
+}
+
+$ aws ec2 describe-instance-status --instance-ids i-0575cd12f6b1947bc --include-all-instances
+[
+    {
+        "InstanceId": "i-0575cd12f6b1947bc",
+        "AvailabilityZone": "us-east-1a",
+        "InstanceState": "running",
+        "InstanceStatus": "ok",
+        "SystemStatus": "ok"
+    }
+]
+
+$ aws ec2 describe-volumes --filters Name=attachment.instance-id,Values=i-0575cd12f6b1947bc
+[
+    {
+        "VolumeId": "vol-0380e37efe85c4d87",
+        "Name": "plantrelay-root",
+        "Role": null,
+        "State": "in-use",
+        "SizeGiB": 8,
+        "VolumeType": "gp3",
+        "AvailabilityZone": "us-east-1a",
+        "Encrypted": true,
+        "Attachments": [
+            {
+                "InstanceId": "i-0575cd12f6b1947bc",
+                "Device": "/dev/xvda",
+                "State": "attached"
+            }
+        ]
+    },
+    {
+        "VolumeId": "vol-07d5837f82a0fbbf6",
+        "Name": "plantrelay-data",
+        "Role": "plantrelay-data",
+        "State": "in-use",
+        "SizeGiB": 20,
+        "VolumeType": "gp3",
+        "AvailabilityZone": "us-east-1a",
+        "Encrypted": true,
+        "Attachments": [
+            {
+                "InstanceId": "i-0575cd12f6b1947bc",
+                "Device": "/dev/sdf",
+                "State": "attached"
+            }
+        ]
+    }
+]

@@ -1,0 +1,11 @@
+Generated: 2026-12-18T13:03:50Z (UTC)
+Title    : AWS CLI caller identity (temporary Learner Lab credentials)
+Region   : us-east-1
+
+$ awsc sts get-caller-identity
+
+{
+    "UserId": "AROA26DMDBIT4UGIXTLV4:user5547000=belal.zaki.2024@aiu.edu.eg",
+    "Account": "751845968423",
+    "Arn": "arn:aws:sts::751845968423:assumed-role/voclabs/user5547000=belal.zaki.2024@aiu.edu.eg"
+}

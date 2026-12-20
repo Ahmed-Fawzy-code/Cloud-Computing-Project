@@ -1,0 +1,59 @@
+
+[12:59:24] === 1/5 Checking snapshot snap-072422ae4a122232f ===
+[12:59:31] Snapshot is completed. Database identifiers for the check: user=plantrelay db=plantrelay
+
+[12:59:31] === 2/5 Creating a new volume from the snapshot in us-east-1a ===
+[12:59:35] Restored volume: vol-0bc0234f03c330b02 - waiting for available...
+
+[12:59:38] === 3/5 Attaching the restored volume to i-0575cd12f6b1947bc as /dev/sdg ===
+[12:59:45] Attached. Waiting for the disk to appear inside the instance...
+
+[12:59:45] === 4/5 Mounting the restored volume and verifying the data ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Restored device inside the instance : /dev/nvme2n1
+Filesystem on restored device      : /dev/nvme2n1: LABEL="plantrelay-data" UUID="a1f20283-3a03-42c7-8d23-1e099306efab" BLOCK_SIZE="4096" TYPE="ext4"
+
+--- Top-level contents of the restored volume ---
+total 28
+drwxr-xr-x.  5 root root  4096 Dec 18 12:48 .
+drwxr-xr-x.  4 root root    55 Dec 18 12:58 ..
+drwx------.  2 root root 16384 Dec 18 12:47 lost+found
+drwx------. 19   70   70  4096 Dec 18 12:52 postgres
+drwxr-x---.  2 1001 1001  4096 Dec 18 12:48 uploads
+
+--- postgres/ data directory (first 12 entries) ---
+total 136
+drwx------. 19   70   70  4096 Dec 18 12:52 .
+drwxr-xr-x.  5 root root  4096 Dec 18 12:48 ..
+-rw-------.  1   70   70     3 Dec 18 12:52 PG_VERSION
+drwx------.  6   70   70  4096 Dec 18 12:52 base
+drwx------.  2   70   70  4096 Dec 18 12:54 global
+drwx------.  2   70   70  4096 Dec 18 12:52 pg_commit_ts
+drwx------.  2   70   70  4096 Dec 18 12:52 pg_dynshmem
+-rw-------.  1   70   70  5743 Dec 18 12:52 pg_hba.conf
+-rw-------.  1   70   70  2640 Dec 18 12:52 pg_ident.conf
+drwx------.  4   70   70  4096 Dec 18 12:56 pg_logical
+drwx------.  4   70   70  4096 Dec 18 12:52 pg_multixact
+PostgreSQL catalog version (PG_VERSION): 16
+
+--- uploads/ directory ---
+total 8
+drwxr-x---. 2 1001 1001 4096 Dec 18 12:48 .
+drwxr-xr-x. 5 root root 4096 Dec 18 12:48 ..
+Files under uploads/: 0
+
+--- Starting a temporary postgres:16-alpine container on the restored data ---
+Row counts read from the restored volume:
+plants=6
+care_logs=13
+plants_with_photo=6
+latest_plant=Peace Lily
+
+RESTORE VERIFICATION PASSED
+
+[12:59:51] === 5/5 Done ===
+[12:59:51] Restore verified on a separate volume; the temporary volume was removed. The live volume was never modified.
+[12:59:51] Removing the temporary restored volume vol-0bc0234f03c330b02...
+[13:00:00] Temporary restored volume deleted.

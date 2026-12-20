@@ -1,0 +1,17 @@
+﻿Image size and build comparison (measured on this machine, Docker Engine 29.9.3, linux/amd64)
+Date: 2026-12-17 15:43 local time
+Command: docker build --no-cache -f docker/Dockerfile.baseline -t plantrelay-web:baseline .
+Command: docker build --no-cache -t plantrelay-web:local .
+
+Baseline  (python:3.12 full, single stage, runs as root): 1.76 GB (188.2 s clean build)
+Optimized (python:3.12-slim, multi-stage, non-root app):  325 MB (69.3 s clean build)
+
+
+--- docker image ls ---
+plantrelay-web:local 325MB 35 seconds ago
+plantrelay-web:baseline 1.76GB About a minute ago
+plantrelay-web:test 442MB 7 minutes ago
+
+--- filesystem layers (docker image inspect --format '{{len .RootFS.Layers}}') ---
+plantrelay-web:baseline: 11 layers
+plantrelay-web:local: 8 layers

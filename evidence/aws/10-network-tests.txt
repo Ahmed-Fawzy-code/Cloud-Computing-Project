@@ -1,0 +1,70 @@
+Generated: 2026-12-18T13:05:09Z (UTC)
+Title    : Network path tests on EC2 (R2, T6): allowed and blocked paths
+Region   : us-east-1
+
+Expected results:
+  * web container -> db:5432 over the Compose network : ALLOWED
+  * administrator machine -> <PUBLIC_IP>:80 (HTTP)     : ALLOWED
+  * administrator machine -> <PUBLIC_IP>:5432          : BLOCKED (no security group rule, no published port)
+  * host -> database container port mapping            : NONE ({"5432/tcp":null})
+
+--- Allowed path 1: web container connects to db:5432 over the private Compose network ---
+$ docker compose exec -T web python -c "socket.create_connection((\"db\", 5432), 3)"
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+connected to db:5432 from the web container, peer = ('172.18.0.2', 5432)
+
+--- Allowed path 2: administrator machine reaches the public HTTP endpoint ---
+$ curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://32.192.190.210/health
+HTTP 200
+
+--- Blocked path 1: administrator machine tries to reach PostgreSQL on the public IP ---
+$ probe_tcp 32.192.190.210 5432
+RESULT: could not connect to 32.192.190.210:5432 -> TimeoutError: timed out (path is blocked as expected)
+
+--- Blocked path 2: database container has no published host port ---
+$ docker compose port db 5432
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+:0
+$ docker inspect <db container> --format "{{json .NetworkSettings.Ports}}"
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+{"5432/tcp":null}
+
+--- Blocked path 3: private subnet route table has no Internet Gateway route ---
+$ aws ec2 describe-route-tables --route-table-ids <PRIVATE_ROUTE_TABLE_ID>
+[
+    {
+        "RouteTableId": "rtb-0528dc5931457d85e",
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "Gateway": "local"
+            }
+        ]
+    }
+]
+
+--- Security group ingress rules (no database port) ---
+[
+    {
+        "Protocol": "tcp",
+        "FromPort": 80,
+        "ToPort": 80,
+        "Cidrs": [
+            "0.0.0.0/0"
+        ]
+    },
+    {
+        "Protocol": "tcp",
+        "FromPort": 22,
+        "ToPort": 22,
+        "Cidrs": [
+            "156.212.52.62/32"
+        ]
+    }
+]

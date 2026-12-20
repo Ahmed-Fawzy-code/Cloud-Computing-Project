@@ -1,0 +1,14 @@
+﻿Generated: 2026-12-17 15:53 local time
+Command: docker compose -f compose.yaml -f compose.test.yaml run --rm web
+Exit code: 0
+
+docker :  Container plantrelay-db-1 Running 
+At line:1 char:1
++ docker compose -f compose.yaml -f compose.test.yaml run --rm web *> " ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container plantrelay-db-1 Running :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+........................................................................ [ 85%]
+............                                                             [100%]
+84 passed in 21.19s

@@ -1,0 +1,49 @@
+Generated: 2026-12-18T13:04:06Z (UTC)
+Title    : EC2 instance configuration and status checks
+Region   : us-east-1
+
+$ aws ec2 describe-instances --instance-ids <INSTANCE_ID> (selected fields)
+{
+    "InstanceId": "i-0575cd12f6b1947bc",
+    "State": "running",
+    "InstanceType": "t3.micro",
+    "ImageId": "ami-00f520ee0512d18fc",
+    "AvailabilityZone": "us-east-1a",
+    "SubnetId": "subnet-064cfd48b4bfce433",
+    "VpcId": "vpc-0f17421600cc06767",
+    "PrivateIp": "10.0.1.68",
+    "PublicIp": "32.192.190.210",
+    "KeyName": "vockey",
+    "IamInstanceProfile": "arn:aws:iam::751845968423:instance-profile/LabInstanceProfile",
+    "MetadataOptions": {
+        "State": "applied",
+        "HttpTokens": "required",
+        "HttpPutResponseHopLimit": 2,
+        "HttpEndpoint": "enabled",
+        "HttpProtocolIpv6": "disabled",
+        "InstanceMetadataTags": "disabled"
+    },
+    "BlockDevices": [
+        {
+            "Device": "/dev/xvda",
+            "VolumeId": "vol-0380e37efe85c4d87",
+            "DeleteOnTermination": true
+        },
+        {
+            "Device": "/dev/sdf",
+            "VolumeId": "vol-07d5837f82a0fbbf6",
+            "DeleteOnTermination": false
+        }
+    ]
+}
+
+$ aws ec2 describe-instance-status --instance-ids <INSTANCE_ID> --include-all-instances
+[
+    {
+        "InstanceId": "i-0575cd12f6b1947bc",
+        "AvailabilityZone": "us-east-1a",
+        "InstanceState": "running",
+        "InstanceStatus": "ok",
+        "SystemStatus": "ok"
+    }
+]

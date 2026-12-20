@@ -1,0 +1,221 @@
+Generated from read-only AWS CLI queries: 2026-12-18T14:41:45Z
+Region: us-east-1
+Project: plantrelay
+
+Evidence J — VPC, subnets, gateways, route tables and security group
+Read-only describe calls. Security-group ingress is shown as returned by AWS; no SSH key material is included.
+
+$ aws ec2 describe-vpcs --vpc-ids vpc-0f17421600cc06767
+{
+    "VpcId": "vpc-0f17421600cc06767",
+    "CidrBlock": "10.0.0.0/16",
+    "State": "available",
+    "IsDefault": false,
+    "Tags": [
+        {
+            "Key": "Project",
+            "Value": "plantrelay"
+        },
+        {
+            "Key": "Name",
+            "Value": "plantrelay-vpc"
+        }
+    ]
+}
+
+$ aws ec2 describe-subnets --filters Name=vpc-id,Values=vpc-0f17421600cc06767
+[
+    {
+        "SubnetId": "subnet-064cfd48b4bfce433",
+        "CidrBlock": "10.0.1.0/24",
+        "AvailabilityZone": "us-east-1a",
+        "AvailableIpAddressCount": 250,
+        "MapPublicIpOnLaunch": true,
+        "Tags": [
+            {
+                "Key": "Name",
+                "Value": "plantrelay-public-subnet"
+            },
+            {
+                "Key": "Project",
+                "Value": "plantrelay"
+            }
+        ]
+    },
+    {
+        "SubnetId": "subnet-0144cf2870535be59",
+        "CidrBlock": "10.0.2.0/24",
+        "AvailabilityZone": "us-east-1a",
+        "AvailableIpAddressCount": 251,
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+            {
+                "Key": "Project",
+                "Value": "plantrelay"
+            },
+            {
+                "Key": "Name",
+                "Value": "plantrelay-private-subnet"
+            }
+        ]
+    }
+]
+
+$ aws ec2 describe-internet-gateways --filters Name=attachment.vpc-id,Values=vpc-0f17421600cc06767
+[
+    {
+        "InternetGatewayId": "igw-0c2d6a5dbd27a3b4a",
+        "Attachments": [
+            {
+                "State": "available",
+                "VpcId": "vpc-0f17421600cc06767"
+            }
+        ],
+        "Tags": [
+            {
+                "Key": "Name",
+                "Value": "plantrelay-igw"
+            },
+            {
+                "Key": "Project",
+                "Value": "plantrelay"
+            }
+        ]
+    }
+]
+
+$ aws ec2 describe-route-tables --filters Name=vpc-id,Values=vpc-0f17421600cc06767
+[
+    {
+        "RouteTableId": "rtb-0528dc5931457d85e",
+        "Tags": [
+            {
+                "Key": "Project",
+                "Value": "plantrelay"
+            },
+            {
+                "Key": "Name",
+                "Value": "plantrelay-private-rt"
+            }
+        ],
+        "Associations": [
+            {
+                "SubnetId": "subnet-0144cf2870535be59",
+                "Main": false,
+                "State": "associated"
+            }
+        ],
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "GatewayId": "local",
+                "State": "active"
+            }
+        ]
+    },
+    {
+        "RouteTableId": "rtb-02ecbd65cfb93270c",
+        "Tags": [],
+        "Associations": [
+            {
+                "SubnetId": null,
+                "Main": true,
+                "State": "associated"
+            }
+        ],
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "GatewayId": "local",
+                "State": "active"
+            }
+        ]
+    },
+    {
+        "RouteTableId": "rtb-0bddded350b0c4406",
+        "Tags": [
+            {
+                "Key": "Project",
+                "Value": "plantrelay"
+            },
+            {
+                "Key": "Name",
+                "Value": "plantrelay-public-rt"
+            }
+        ],
+        "Associations": [
+            {
+                "SubnetId": "subnet-064cfd48b4bfce433",
+                "Main": false,
+                "State": "associated"
+            }
+        ],
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "GatewayId": "local",
+                "State": "active"
+            },
+            {
+                "Destination": "0.0.0.0/0",
+                "GatewayId": "igw-0c2d6a5dbd27a3b4a",
+                "State": "active"
+            }
+        ]
+    }
+]
+
+$ aws ec2 describe-security-groups --group-ids sg-005550287e46ed876
+{
+    "GroupId": "sg-005550287e46ed876",
+    "GroupName": "plantrelay-web-sg",
+    "Description": "PlantRelay web tier: HTTP from anywhere, SSH from admin CIDR only, no database port",
+    "VpcId": "vpc-0f17421600cc06767",
+    "Ingress": [
+        {
+            "Protocol": "tcp",
+            "FromPort": 80,
+            "ToPort": 80,
+            "IPv4": [
+                {
+                    "CidrIp": "0.0.0.0/0",
+                    "Description": "Public HTTP to the PlantRelay web app"
+                }
+            ],
+            "IPv6": []
+        },
+        {
+            "Protocol": "tcp",
+            "FromPort": 22,
+            "ToPort": 22,
+            "IPv4": [
+                {
+                    "CidrIp": "156.212.52.62/32",
+                    "Description": "SSH from the administrator IP only"
+                }
+            ],
+            "IPv6": []
+        }
+    ],
+    "Egress": [
+        {
+            "Protocol": "-1",
+            "FromPort": null,
+            "ToPort": null,
+            "IPv4": [
+                "0.0.0.0/0"
+            ],
+            "IPv6": []
+        }
+    ],
+    "Tags": [
+        {
+            "Key": "Project",
+            "Value": "plantrelay"
+        },
+        {
+            "Key": "Name",
+            "Value": "plantrelay-web-sg"
+        }
+    ]
+}

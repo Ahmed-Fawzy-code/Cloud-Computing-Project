@@ -1,0 +1,85 @@
+Generated from read-only AWS CLI queries: 2026-12-18T14:41:45Z
+Region: us-east-1
+Project: plantrelay
+
+Evidence I — S3 photo bucket configuration
+Bucket configuration and object listing are read-only. No object contents, credentials, or signed URLs are included.
+
+Bucket: plantrelay-photos-751845968423-us-east-1
+
+$ aws s3api get-bucket-location --bucket plantrelay-photos-751845968423-us-east-1
+{
+    "LocationConstraint": null
+}
+
+$ aws s3api get-bucket-versioning --bucket plantrelay-photos-751845968423-us-east-1
+{
+    "Status": "Enabled"
+}
+
+$ aws s3api get-public-access-block --bucket plantrelay-photos-751845968423-us-east-1
+{
+    "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+    }
+}
+
+$ aws s3api get-bucket-encryption --bucket plantrelay-photos-751845968423-us-east-1
+{
+    "ServerSideEncryptionConfiguration": {
+        "Rules": [
+            {
+                "ApplyServerSideEncryptionByDefault": {
+                    "SSEAlgorithm": "AES256"
+                },
+                "BucketKeyEnabled": false,
+                "BlockedEncryptionTypes": {
+                    "EncryptionType": [
+                        "SSE-C"
+                    ]
+                }
+            }
+        ]
+    }
+}
+
+$ aws s3api get-bucket-policy-status --bucket plantrelay-photos-751845968423-us-east-1
+
+aws: [ERROR]: An error occurred (NoSuchBucketPolicy) when calling the GetBucketPolicyStatus operation: The bucket policy does not exist
+
+$ aws s3api list-objects-v2 --bucket plantrelay-photos-751845968423-us-east-1 --prefix plants/ (key and size only)
+[
+    {
+        "Key": "plants/1/photo",
+        "SizeBytes": 74,
+        "LastModified": "2026-12-18T12:52:31+00:00"
+    },
+    {
+        "Key": "plants/2/photo",
+        "SizeBytes": 74,
+        "LastModified": "2026-12-18T13:02:34+00:00"
+    },
+    {
+        "Key": "plants/4/photo",
+        "SizeBytes": 3900,
+        "LastModified": "2026-12-18T12:53:27+00:00"
+    },
+    {
+        "Key": "plants/5/photo",
+        "SizeBytes": 4846,
+        "LastModified": "2026-12-18T12:53:32+00:00"
+    },
+    {
+        "Key": "plants/6/photo",
+        "SizeBytes": 4319,
+        "LastModified": "2026-12-18T12:53:36+00:00"
+    },
+    {
+        "Key": "plants/7/photo",
+        "SizeBytes": 4711,
+        "LastModified": "2026-12-18T12:53:41+00:00"
+    }
+]

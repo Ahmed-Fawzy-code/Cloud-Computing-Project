@@ -1,0 +1,6 @@
+create Basil (id 4, 4 care records, photo attached)
+create Snake Plant (id 5, 3 care records, photo attached)
+create Golden Pothos (id 6, 4 care records, photo attached)
+create Peace Lily (id 7, 0 care records, photo attached)
+
+Done: 4 created, 0 skipped. Open http://32.192.190.210 to view the dashboard.

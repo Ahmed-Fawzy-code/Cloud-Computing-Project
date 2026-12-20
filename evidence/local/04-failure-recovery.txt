@@ -1,0 +1,80 @@
+Generated: 2026-12-17T13:53:17+00:00 (UTC)
+
+
+===== Failure 1: crash the application process inside the web container =====
+$ docker compose exec -T web python -c "... os.kill(gunicorn_master_pid, SIGKILL)"
+exit code: 137
+sending SIGKILL to gunicorn master pid 7
+sending SIGKILL to gunicorn master pid 9
+sending SIGKILL to gunicorn master pid 10
+
+===== Recovery 1: restart policy brings the web container back =====
+$ poll GET /health until HTTP 200
+recovered: True
+recovery time: 6.4s
+last response: (200, '{"database":"ok","status":"ok","storage":"local","time":"2026-12-17T13:53:02+00:00"}')
+RestartCount before=0 after=1
+[PASS] web container recovers automatically after the app process crashes (restart: unless-stopped) - recovery time 6.4s, RestartCount 0 -> 1
+
+===== Status after recovery 1 =====
+$ docker compose ps
+NAME               IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+plantrelay-db-1    postgres:16-alpine     "docker-entrypoint.sâ€¦"   db        20 seconds ago   Up 19 seconds (healthy)   5432/tcp
+plantrelay-web-1   plantrelay-web:local   "sh -c 'python -m apâ€¦"   web       20 seconds ago   Up 6 seconds (healthy)    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+===== Web logs after the crash/restart =====
+$ docker compose logs --tail 6 web
+web-1  | [2026-12-17 13:53:00 +0000] [7] [INFO] Using worker: gthread
+web-1  | [2026-12-17 13:53:00 +0000] [9] [INFO] Booting worker with pid: 9
+web-1  | [2026-12-17 13:53:00 +0000] [10] [INFO] Booting worker with pid: 10
+web-1  | [2026-12-17 13:53:01 +0000] [7] [INFO] Control socket listening at /home/app/.gunicorn/gunicorn.ctl
+web-1  | 127.0.0.1 - - [17/Dec/2026:13:53:02 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:53:02 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.13"
+
+===== Failure 2: stop the database container =====
+$ docker compose stop db
+exit code: 0
+Container plantrelay-db-1 Stopping 
+ Container plantrelay-db-1 Stopped
+
+===== Diagnosis: /health reports the database failure =====
+$ poll GET /health until HTTP 503
+observed 503: True
+after: 4.0s
+last response: (503, '{"database":"error","status":"unavailable","time":"2026-12-17T13:53:09+00:00"}')
+[PASS] /health returns 503 while the database is stopped - (503, '{"database":"error","status":"unavailable","time":"2026-12-17T13:53:09+00:00"}')
+
+===== Web logs during the database outage =====
+$ docker compose logs --tail 12 web
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:52:55 +0000] "GET /plants/8 HTTP/1.1" 404 1438 "-" "Python-urllib/3.13"
+web-1  | 127.0.0.1 - - [17/Dec/2026:13:52:55 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | [init_db] database tables are ready.
+web-1  | [2026-12-17 13:53:00 +0000] [7] [INFO] Starting gunicorn 27.0.1
+web-1  | [2026-12-17 13:53:00 +0000] [7] [INFO] Listening at: http://0.0.0.0:8000 (7)
+web-1  | [2026-12-17 13:53:00 +0000] [7] [INFO] Using worker: gthread
+web-1  | [2026-12-17 13:53:00 +0000] [9] [INFO] Booting worker with pid: 9
+web-1  | [2026-12-17 13:53:00 +0000] [10] [INFO] Booting worker with pid: 10
+web-1  | [2026-12-17 13:53:01 +0000] [7] [INFO] Control socket listening at /home/app/.gunicorn/gunicorn.ctl
+web-1  | 127.0.0.1 - - [17/Dec/2026:13:53:02 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:53:02 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.13"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:53:09 +0000] "GET /health HTTP/1.1" 503 79 "-" "Python-urllib/3.13"
+
+===== Recovery 2: start the database container again =====
+$ docker compose start db
+exit code: 0
+Container plantrelay-db-1 Starting 
+ Container plantrelay-db-1 Started
+
+===== Recovery 2: /health returns to 200 without restarting the web container =====
+$ poll GET /health until HTTP 200
+recovered: True
+after: 1.2s
+last response: (200, '{"database":"ok","status":"ok","storage":"local","time":"2026-12-17T13:53:11+00:00"}')
+[PASS] web recovers after the database restarts (pool_pre_ping reconnects) - 1.2s
+
+===== Final status =====
+$ docker compose ps
+NAME               IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+plantrelay-db-1    postgres:16-alpine     "docker-entrypoint.sâ€¦"   db        34 seconds ago   Up 7 seconds (healthy)    5432/tcp
+plantrelay-web-1   plantrelay-web:local   "sh -c 'python -m apâ€¦"   web       34 seconds ago   Up 21 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[PASS] both containers report healthy at the end

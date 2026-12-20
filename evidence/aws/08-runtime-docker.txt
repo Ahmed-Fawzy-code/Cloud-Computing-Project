@@ -1,0 +1,75 @@
+Generated: 2026-12-18T13:04:39Z (UTC)
+Title    : Docker Compose status, health, resources and recent logs on EC2 (T2, R8)
+Region   : us-east-1
+
+$ docker compose -f compose.yaml -f compose.aws.yaml ps
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+NAME               IMAGE                  COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+plantrelay-db-1    postgres:16-alpine     "docker-entrypoint.s…"   db        12 minutes ago       Up About a minute (healthy)   5432/tcp
+plantrelay-web-1   plantrelay-web:local   "sh -c 'python -m ap…"   web       About a minute ago   Up About a minute (healthy)   0.0.0.0:80->8000/tcp, [::]:80->8000/tcp
+
+$ docker stats --no-stream
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+NAME               CPU %     MEM USAGE / LIMIT     MEM %     PIDS
+plantrelay-web-1   0.04%     185.8MiB / 913.1MiB   20.34%    7
+plantrelay-db-1    0.02%     28.3MiB / 913.1MiB    3.10%     8
+
+$ docker images plantrelay-web:local
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+REPOSITORY:TAG         SIZE      CREATED
+plantrelay-web:local   208MB     12 minutes ago
+
+$ docker compose logs --tail 25 web
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+web-1  | 2026-12-18 13:03:18,636 INFO botocore.credentials: Found credentials from IAM Role: LabRole
+web-1  | [init_db] database tables are ready.
+web-1  | [2026-12-18 13:03:19 +0000] [7] [INFO] Starting gunicorn 27.0.1
+web-1  | [2026-12-18 13:03:19 +0000] [7] [INFO] Listening at: http://0.0.0.0:8000 (7)
+web-1  | [2026-12-18 13:03:19 +0000] [7] [INFO] Using worker: gthread
+web-1  | [2026-12-18 13:03:19 +0000] [9] [INFO] Booting worker with pid: 9
+web-1  | [2026-12-18 13:03:19 +0000] [10] [INFO] Booting worker with pid: 10
+web-1  | [2026-12-18 13:03:20 +0000] [7] [INFO] Control socket listening at /home/app/.gunicorn/gunicorn.ctl
+web-1  | 2026-12-18 13:03:21,094 INFO botocore.credentials: Found credentials from IAM Role: LabRole
+web-1  | 2026-12-18 13:03:21,265 INFO botocore.credentials: Found credentials from IAM Role: LabRole
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:03:21 +0000] "GET /health HTTP/1.1" 200 82 "-" "curl/8.18.0"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:03:21 +0000] "GET /plants/2 HTTP/1.1" 200 8006 "-" "curl/8.18.0"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:03:22 +0000] "GET /plants/2/photo HTTP/1.1" 302 3775 "-" "curl/8.18.0"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:03:26 +0000] "GET /health HTTP/1.1" 503 79 "-" "curl/8.18.0"
+web-1  | 127.0.0.1 - - [18/Dec/2026:13:03:32 +0000] "GET /health HTTP/1.1" 503 79 "-" "Python-urllib/3.12"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:03:33 +0000] "GET /health HTTP/1.1" 200 82 "-" "curl/8.18.0"
+web-1  | 127.0.0.1 - - [18/Dec/2026:13:03:47 +0000] "GET /health HTTP/1.1" 200 82 "-" "Python-urllib/3.12"
+web-1  | 127.0.0.1 - - [18/Dec/2026:13:04:02 +0000] "GET /health HTTP/1.1" 200 82 "-" "Python-urllib/3.12"
+web-1  | 127.0.0.1 - - [18/Dec/2026:13:04:18 +0000] "GET /health HTTP/1.1" 200 82 "-" "Python-urllib/3.12"
+web-1  | 127.0.0.1 - - [18/Dec/2026:13:04:33 +0000] "GET /health HTTP/1.1" 200 82 "-" "Python-urllib/3.12"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:04:39 +0000] "GET /health HTTP/1.1" 200 82 "-" "curl/8.18.0"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:04:40 +0000] "GET / HTTP/1.1" 200 6449 "-" "curl/8.18.0"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:04:40 +0000] "HEAD / HTTP/1.1" 200 0 "-" "curl/8.18.0"
+web-1  | 127.0.0.1 - - [18/Dec/2026:13:04:48 +0000] "GET /health HTTP/1.1" 200 82 "-" "Python-urllib/3.12"
+
+$ docker compose logs --tail 15 db
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+db-1  | 2026-12-18 13:03:25.534 UTC [313] FATAL:  terminating connection due to administrator command
+db-1  | 2026-12-18 13:03:25.540 UTC [1] LOG:  background worker "logical replication launcher" (PID 31) exited with exit code 1
+db-1  | 2026-12-18 13:03:25.541 UTC [26] LOG:  shutting down
+db-1  | 2026-12-18 13:03:25.543 UTC [26] LOG:  checkpoint starting: shutdown immediate
+db-1  | 2026-12-18 13:03:25.558 UTC [26] LOG:  checkpoint complete: wrote 2 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.004 s, total=0.018 s; sync files=2, longest=0.003 s, average=0.002 s; distance=4 kB, estimate=4 kB; lsn=0/19C6140, redo lsn=0/19C6140
+db-1  | 2026-12-18 13:03:25.564 UTC [1] LOG:  database system is shut down
+db-1  | 
+db-1  | PostgreSQL Database directory appears to contain a database; Skipping initialization
+db-1  | 
+db-1  | 2026-12-18 13:03:33.469 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1  | 2026-12-18 13:03:33.470 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1  | 2026-12-18 13:03:33.470 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1  | 2026-12-18 13:03:33.475 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1  | 2026-12-18 13:03:33.486 UTC [28] LOG:  database system was shut down at 2026-12-18 13:03:25 UTC
+db-1  | 2026-12-18 13:03:33.495 UTC [1] LOG:  database system is ready to accept connections

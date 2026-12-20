@@ -1,0 +1,28 @@
+Generated: 2026-12-17T13:52:23+00:00 (UTC)
+
+
+===== Compose services and health status =====
+$ docker compose ps
+NAME               IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+plantrelay-db-1    postgres:16-alpine     "docker-entrypoint.sâ€¦"   db        47 seconds ago   Up 19 seconds (healthy)   5432/tcp
+plantrelay-web-1   plantrelay-web:local   "sh -c 'python -m apâ€¦"   web       47 seconds ago   Up 33 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+===== All containers =====
+$ docker compose ps -a
+NAME               SERVICE   STATUS
+plantrelay-db-1    db        Up 20 seconds (healthy)
+plantrelay-web-1   web       Up 33 seconds (healthy)
+
+===== Application health endpoint =====
+$ GET http://localhost:8000/health
+HTTP 200
+{"database":"ok","status":"ok","storage":"local","time":"2026-12-17T13:52:20+00:00"}
+
+[PASS] web and db containers are both running and healthy
+[PASS] GET /health reports database ok
+
+===== One-shot resource snapshot =====
+$ docker stats --no-stream <web> <db>
+NAME               CPU %     MEM USAGE / LIMIT     MEM %     PIDS
+plantrelay-web-1   21.33%    142.3MiB / 7.695GiB   1.81%     8
+plantrelay-db-1    0.06%     21.01MiB / 7.695GiB   0.27%     7

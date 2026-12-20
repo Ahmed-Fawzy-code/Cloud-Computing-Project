@@ -1,0 +1,125 @@
+Generated: 2026-12-18T13:04:17Z (UTC)
+Title    : S3 photo bucket: versioning, Block Public Access, encryption, object versions
+Region   : us-east-1
+
+$ aws s3api get-bucket-versioning --bucket <S3_BUCKET>
+{
+    "Status": "Enabled"
+}
+
+$ aws s3api get-public-access-block --bucket <S3_BUCKET>
+{
+    "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+    }
+}
+
+$ aws s3api get-bucket-encryption --bucket <S3_BUCKET>
+{
+    "ServerSideEncryptionConfiguration": {
+        "Rules": [
+            {
+                "ApplyServerSideEncryptionByDefault": {
+                    "SSEAlgorithm": "AES256"
+                },
+                "BucketKeyEnabled": false,
+                "BlockedEncryptionTypes": {
+                    "EncryptionType": [
+                        "SSE-C"
+                    ]
+                }
+            }
+        ]
+    }
+}
+
+$ aws s3api get-bucket-policy-status --bucket <S3_BUCKET>  (expected: NoSuchBucketPolicy - the bucket is private)
+
+aws: [ERROR]: An error occurred (NoSuchBucketPolicy) when calling the GetBucketPolicyStatus operation: The bucket policy does not exist
+
+$ aws s3api list-object-versions --bucket <S3_BUCKET> (summarised)
+{
+    "Versions": [
+        {
+            "Key": "plants/1/photo",
+            "VersionId": "X5RvFDzBMiiySAJv9XsmSeiuv.sHlWPA",
+            "IsLatest": true,
+            "Size": 74,
+            "LastModified": "2026-12-18T12:52:31+00:00"
+        },
+        {
+            "Key": "plants/1/photo",
+            "VersionId": "io9jnooUj9FystTCtNIUKaPQNjTZKs.7",
+            "IsLatest": false,
+            "Size": 74,
+            "LastModified": "2026-12-18T12:52:29+00:00"
+        },
+        {
+            "Key": "plants/1/photo",
+            "VersionId": "qTK.o6lPwrho6kTO.6SfbUvWXTqE_DOa",
+            "IsLatest": false,
+            "Size": 74,
+            "LastModified": "2026-12-18T12:52:26+00:00"
+        },
+        {
+            "Key": "plants/2/photo",
+            "VersionId": "mKY4ten5lVIiVbtEya3.6gZBFeFgnR0n",
+            "IsLatest": true,
+            "Size": 74,
+            "LastModified": "2026-12-18T13:02:34+00:00"
+        },
+        {
+            "Key": "plants/2/photo",
+            "VersionId": "HSagUK6GrtSHvAe9tcRE_e4E8Rz9q2xZ",
+            "IsLatest": false,
+            "Size": 74,
+            "LastModified": "2026-12-18T12:53:05+00:00"
+        },
+        {
+            "Key": "plants/2/photo",
+            "VersionId": "isPzxS6hyH9Ni79hYcNmagAV1m98tSp0",
+            "IsLatest": false,
+            "Size": 74,
+            "LastModified": "2026-12-18T12:53:04+00:00"
+        },
+        {
+            "Key": "plants/2/photo",
+            "VersionId": "lmSeAdt8FZFJuireq4u2nd9aJV5Luoqr",
+            "IsLatest": false,
+            "Size": 74,
+            "LastModified": "2026-12-18T12:53:01+00:00"
+        },
+        {
+            "Key": "plants/4/photo",
+            "VersionId": "fxL2rrrlXScHN2zTdlR94h3Gv9G7GCiu",
+            "IsLatest": true,
+            "Size": 3900,
+            "LastModified": "2026-12-18T12:53:27+00:00"
+        },
+        {
+            "Key": "plants/5/photo",
+            "VersionId": "xmv04kpXx.ohbaTIOUFpUQzBySnr9QYw",
+            "IsLatest": true,
+            "Size": 4846,
+            "LastModified": "2026-12-18T12:53:32+00:00"
+        },
+        {
+            "Key": "plants/6/photo",
+            "VersionId": "VgQF6ebZI9i_c7QWMosEcJ9h5.AfEknM",
+            "IsLatest": true,
+            "Size": 4319,
+            "LastModified": "2026-12-18T12:53:36+00:00"
+        },
+        {
+            "Key": "plants/7/photo",
+            "VersionId": "WYJTM0TdeEvYmLSSeaIZwT9XoLp5yZ7.",
+            "IsLatest": true,
+            "Size": 4711,
+            "LastModified": "2026-12-18T12:53:41+00:00"
+        }
+    ],
+    "DeleteMarkers": null
+}

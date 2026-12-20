@@ -1,0 +1,223 @@
+
+[12:51:16] === 1/5 Resolving the current public IP of instance i-0575cd12f6b1947bc ===
+[12:51:22] Instance i-0575cd12f6b1947bc is running at 32.192.190.210
+
+[12:51:22] === 2/5 Waiting for SSH and the first-boot setup ===
+[12:51:24] SSH works. Waiting for cloud-init (Docker install + EBS mount) - up to 6 minutes...
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+/dev/nvme1n1     20G   32K   19G   1% /mnt/plantrelay-data
+[12:51:28] Bootstrap complete: /mnt/plantrelay-data is mounted and Docker Compose is available
+
+[12:51:28] === 3/5 Copying the application files to /opt/plantrelay on the instance ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[12:51:31] Files copied
+
+[12:51:31] === 4/5 Preparing the environment file on the instance ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Keeping the existing .env (database password and app secret stay unchanged).
+
+[12:51:33] === 5/5 Building and starting the Compose stack (first build takes several minutes) ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ Image plantrelay-web:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 509B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.50kB done
+#2 DONE 0.1s
+
+#3 resolve image config for docker.io/docker/dockerfile:1
+#3 DONE 0.6s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#4 sha256:5ced2b5924f16646d161345ccad27201d92ad077c3037ad9eff7b630528fbf12 1.13kB / 1.13kB done
+#4 sha256:9f6532f13aff6f7b95b5a64912de3a4f05c3d902168bcedbc3d385c3cbdefdf9 1.41kB / 1.41kB done
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 7.34MB / 15.19MB 0.1s
+#4 sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 9.08kB / 9.08kB done
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 0.2s done
+#4 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.1s
+#4 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.2s done
+#4 DONE 0.5s
+
+#5 [internal] load build definition from Dockerfile
+#5 DONE 0.0s
+
+#6 [internal] load metadata for docker.io/library/python:3.12-slim
+#6 DONE 0.3s
+
+#7 [internal] load .dockerignore
+#7 transferring context: 698B done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 92.93kB done
+#8 DONE 0.0s
+
+#9 [builder 1/5] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#9 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#9 sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 10.37kB / 10.37kB done
+#9 sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217 1.75kB / 1.75kB done
+#9 sha256:d497f3e5689c500c07dd6c13dee73cd21ed4da604e09ecd99059843c09ab8cd6 5.66kB / 5.66kB done
+#9 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 7.34MB / 29.84MB 0.1s
+#9 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.1s done
+#9 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 4.19MB / 12.12MB 0.1s
+#9 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 17.83MB / 29.84MB 0.2s
+#9 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 0.2s done
+#9 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.1s done
+#9 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 27.26MB / 29.84MB 0.3s
+#9 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.3s done
+#9 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.1s
+#9 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 1.4s done
+#9 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.1s
+#9 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.1s done
+#9 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.1s
+#9 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.7s done
+#9 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233
+#9 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 done
+#9 DONE 2.8s
+
+#10 [runtime 2/5] RUN groupadd --gid 1001 app     && useradd --uid 1001 --gid app --create-home --home-dir /home/app --shell /usr/sbin/nologin app     && mkdir -p /app/uploads     && chown -R app:app /app
+#10 DONE 0.7s
+
+#11 [builder 2/5] RUN python -m venv /opt/venv
+#11 DONE 4.5s
+
+#12 [builder 3/5] WORKDIR /app
+#12 DONE 0.1s
+
+#13 [builder 4/5] COPY requirements.txt ./
+#13 DONE 0.0s
+
+#14 [builder 5/5] RUN pip install --no-cache-dir -r requirements.txt
+#14 1.599 Collecting boto3==1.45.2 (from -r requirements.txt (line 2))
+#14 1.624   Downloading boto3-1.45.2-py3-none-any.whl.metadata (7.5 kB)
+#14 1.641 Collecting Flask==3.1.3 (from -r requirements.txt (line 3))
+#14 1.647   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+#14 1.659 Collecting Flask-SQLAlchemy==3.1.1 (from -r requirements.txt (line 4))
+#14 1.670   Downloading flask_sqlalchemy-3.1.1-py3-none-any.whl.metadata (3.4 kB)
+#14 1.683 Collecting Flask-WTF==1.3.0 (from -r requirements.txt (line 5))
+#14 1.688   Downloading flask_wtf-1.3.0-py3-none-any.whl.metadata (3.4 kB)
+#14 1.707 Collecting gunicorn==27.0.1 (from -r requirements.txt (line 6))
+#14 1.715   Downloading gunicorn-27.0.1-py3-none-any.whl.metadata (5.6 kB)
+#14 1.736 Collecting psycopg==3.3.10 (from psycopg[binary]==3.3.10->-r requirements.txt (line 7))
+#14 1.741   Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+#14 2.091 Collecting SQLAlchemy==2.1.10 (from -r requirements.txt (line 8))
+#14 2.096   Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+#14 2.541 Collecting botocore<1.46.0,>=1.45.2 (from boto3==1.45.2->-r requirements.txt (line 2))
+#14 2.545   Downloading botocore-1.45.3-py3-none-any.whl.metadata (5.6 kB)
+#14 2.557 Collecting jmespath<2.0.0,>=0.7.1 (from boto3==1.45.2->-r requirements.txt (line 2))
+#14 2.562   Downloading jmespath-1.1.0-py3-none-any.whl.metadata (7.6 kB)
+#14 2.580 Collecting s3transfer<0.20.0,>=0.19.0 (from boto3==1.45.2->-r requirements.txt (line 2))
+#14 2.585   Downloading s3transfer-0.19.4-py3-none-any.whl.metadata (1.7 kB)
+#14 2.595 Collecting blinker>=1.9.0 (from Flask==3.1.3->-r requirements.txt (line 3))
+#14 2.600   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#14 2.617 Collecting click>=8.1.3 (from Flask==3.1.3->-r requirements.txt (line 3))
+#14 2.622   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#14 2.632 Collecting itsdangerous>=2.2.0 (from Flask==3.1.3->-r requirements.txt (line 3))
+#14 2.637   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#14 2.650 Collecting jinja2>=3.1.2 (from Flask==3.1.3->-r requirements.txt (line 3))
+#14 2.655   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#14 2.711 Collecting markupsafe>=2.1.1 (from Flask==3.1.3->-r requirements.txt (line 3))
+#14 2.716   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#14 2.737 Collecting werkzeug>=3.1.0 (from Flask==3.1.3->-r requirements.txt (line 3))
+#14 2.742   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#14 2.773 Collecting wtforms (from Flask-WTF==1.3.0->-r requirements.txt (line 5))
+#14 2.777   Downloading wtforms-3.3.2-py3-none-any.whl.metadata (5.1 kB)
+#14 2.796 Collecting typing-extensions>=4.6 (from psycopg==3.3.10->psycopg[binary]==3.3.10->-r requirements.txt (line 7))
+#14 2.802   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#14 2.974 Collecting psycopg-binary==3.3.10 (from psycopg[binary]==3.3.10->-r requirements.txt (line 7))
+#14 2.979   Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#14 2.995 Collecting python-dateutil<5,>=2.1 (from botocore<1.46.0,>=1.45.2->boto3==1.45.2->-r requirements.txt (line 2))
+#14 3.000   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+#14 3.031 Collecting urllib3!=2.2.0,<3,>=1.25.4 (from botocore<1.46.0,>=1.45.2->boto3==1.45.2->-r requirements.txt (line 2))
+#14 3.036   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+#14 3.258 Collecting tzdata (from python-dateutil<5,>=2.1->botocore<1.46.0,>=1.45.2->boto3==1.45.2->-r requirements.txt (line 2))
+#14 3.263   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+#14 3.272 Downloading boto3-1.45.2-py3-none-any.whl (140 kB)
+#14 3.282 Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+#14 3.288 Downloading flask_sqlalchemy-3.1.1-py3-none-any.whl (25 kB)
+#14 3.294 Downloading flask_wtf-1.3.0-py3-none-any.whl (13 kB)
+#14 3.299 Downloading gunicorn-27.0.1-py3-none-any.whl (263 kB)
+#14 3.305 Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+#14 3.311 Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.8 MB)
+#14 3.330    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 295.1 MB/s eta 0:00:00
+#14 3.338 Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+#14 3.349    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 549.0 MB/s eta 0:00:00
+#14 3.354 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#14 3.360 Downloading botocore-1.45.3-py3-none-any.whl (17.7 MB)
+#14 3.414    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.7/17.7 MB 352.3 MB/s eta 0:00:00
+#14 3.419 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#14 3.424 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#14 3.430 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#14 3.436 Downloading jmespath-1.1.0-py3-none-any.whl (20 kB)
+#14 3.441 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#14 3.446 Downloading s3transfer-0.19.4-py3-none-any.whl (97 kB)
+#14 3.453 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#14 3.457 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#14 3.463 Downloading wtforms-3.3.2-py3-none-any.whl (172 kB)
+#14 3.469 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+#14 3.476 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+#14 3.484 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+#14 3.683 Installing collected packages: urllib3, tzdata, typing-extensions, psycopg-binary, markupsafe, jmespath, itsdangerous, gunicorn, click, blinker, wtforms, werkzeug, SQLAlchemy, python-dateutil, psycopg, jinja2, Flask, botocore, s3transfer, Flask-WTF, Flask-SQLAlchemy, boto3
+#14 7.495 Successfully installed Flask-3.1.3 Flask-SQLAlchemy-3.1.1 Flask-WTF-1.3.0 SQLAlchemy-2.1.10 blinker-1.9.0 boto3-1.45.2 botocore-1.45.3 click-8.5.1 gunicorn-27.0.1 itsdangerous-2.2.0 jinja2-3.1.6 jmespath-1.1.0 markupsafe-3.0.4 psycopg-3.3.10 psycopg-binary-3.3.10 python-dateutil-4.0.0 s3transfer-0.19.4 typing-extensions-4.16.0 tzdata-2026.6 urllib3-2.8.1 werkzeug-3.1.9 wtforms-3.3.2
+#14 DONE 7.9s
+
+#15 [runtime 3/5] COPY --from=builder /opt/venv /opt/venv
+#15 DONE 0.8s
+
+#16 [runtime 4/5] WORKDIR /app
+#16 DONE 0.0s
+
+#17 [runtime 5/5] COPY --chown=app:app . .
+#17 DONE 0.1s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 4.6s done
+#18 writing image sha256:0f1645fc53471d9927ce4f6a4b7dc3da8128dfb74383a80b0fbb41bb4883b298 done
+#18 naming to docker.io/library/plantrelay-web:local done
+#18 DONE 4.6s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.1s
+ Image plantrelay-web:local Built 
+ Network plantrelay_plantrelay-internal Creating 
+ Network plantrelay_plantrelay-internal Created 
+ Container plantrelay-db-1 Creating 
+ Container plantrelay-db-1 Created 
+ Container plantrelay-web-1 Creating 
+ Container plantrelay-web-1 Created 
+ Container plantrelay-db-1 Starting 
+ Container plantrelay-db-1 Started 
+ Container plantrelay-db-1 Waiting 
+ Container plantrelay-db-1 Healthy 
+ Container plantrelay-web-1 Starting 
+ Container plantrelay-web-1 Started 
+[12:52:12] Waiting for http://32.192.190.210/health ...
+[12:52:17] Health response: {"database":"ok","status":"ok","storage":"s3","time":"2026-12-18T12:52:17+00:00"}
+
+PlantRelay is deployed and healthy.
+
+  Application : http://32.192.190.210/
+  Health      : http://32.192.190.210/health
+  Photo store : s3  (S3 bucket: plantrelay-photos-751845968423-us-east-1, presigned URL expiry: 300s)
+  SSH         : ssh -i "/home/belal/.plantrelay-aws/labsuser.pem" ec2-user@32.192.190.210
+
+Next steps:
+  python scripts/smoke_test.py --base-url http://32.192.190.210
+  python scripts/seed_demo.py --base-url http://32.192.190.210     # optional synthetic demo data
+  ./03-snapshot.sh                                              # EBS snapshot (after data exists)
+  ./05-collect-evidence.sh                                      # collect cloud + runtime evidence
+
+Remember: stopping and starting the instance changes its public IP. Run
+./02-deploy-app.sh again (or ./05-collect-evidence.sh) to refresh it.

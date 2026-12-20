@@ -1,0 +1,12 @@
+PlantRelay final read-only AWS recheck attempt
+Timestamp: 2026-12-18 17:05 UTC
+Scope: EC2 status, public /health endpoint, S3 configuration/photo evidence
+
+Result: recheck incomplete; no AWS resource changes were attempted.
+
+- Windows AWS CLI is not installed.
+- AWS CLI is installed in WSL, but the current WSL session has no configured credentials. A read-only STS identity check returned NoCredentials, so no EC2/S3 API queries could be authenticated.
+- A read-only GET to http://32.192.190.210/health from Windows timed out.
+- The latest successful AWS evidence remains the earlier read-only collection in this folder, including current-app-health.txt (14:53 UTC), A-ec2-instance-and-ebs-cli.txt, F-ebs-snapshot-cli.txt, I-s3-bucket-configuration-cli.txt, J-vpc-subnets-security-group-cli.txt, and E-photo-redirect-redacted.txt.
+
+No stop/start, redeploy, network or IAM changes, snapshots, volume operations, or teardown were performed during this attempt.

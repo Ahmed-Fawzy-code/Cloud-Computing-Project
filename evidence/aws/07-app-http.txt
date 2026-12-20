@@ -1,0 +1,24 @@
+Generated: 2026-12-18T13:04:38Z (UTC)
+Title    : Public application endpoints (T1 reachability)
+Region   : us-east-1
+
+$ curl -fsS http://<PUBLIC_IP>/health
+{"database":"ok","status":"ok","storage":"s3","time":"2026-12-18T13:04:39+00:00"}
+
+
+$ curl -fsS -o /dev/null -w "HTTP %{http_code}, %{size_download} bytes, %{time_total}s\n" http://<PUBLIC_IP>/
+HTTP 200, 6449 bytes, 0.363931s
+
+$ curl -fsSI http://<PUBLIC_IP>/ (response headers)
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Fri, 18 Dec 2026 13:04:40 GMT
+Connection: keep-alive
+Content-Type: text/html; charset=utf-8
+Content-Length: 6449
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: same-origin
+Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'
+Vary: Cookie
+

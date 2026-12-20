@@ -1,0 +1,66 @@
+﻿Generated: 2026-12-17 16:02 local time
+Command: bash scripts/ops-check.sh (run inside a docker:cli container with the host Docker socket; OPS_CHECK_HOST=host.docker.internal)
+
+=====================================================================
+PlantRelay operations check
+Time      : 2026-12-17T14:02:02Z (UTC)
+Host      : d0ade4cd95af
+Directory : /app
+Mode      : local
+=====================================================================
+
+--- 1. Compose services -------------------------------------------------
+NAME               IMAGE                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+plantrelay-db-1    postgres:16-alpine     "docker-entrypoint.sΓÇª"   db        9 minutes ago   Up 8 minutes (healthy)   5432/tcp
+plantrelay-web-1   plantrelay-web:local   "sh -c 'python -m apΓÇª"   web       9 minutes ago   Up 9 minutes (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+--- 2. Application health endpoint (http://host.docker.internal:8000/health) ---
+HTTP 200: {"database":"ok","status":"ok","storage":"local","time":"2026-12-17T14:02:03+00:00"}
+
+--- 3. Container resource snapshot (docker stats --no-stream) -----------
+NAME               CPU %     MEM USAGE / LIMIT     MEM %     PIDS
+musing_lovelace    0.51%     10.94MiB / 7.695GiB   0.14%     13
+plantrelay-web-1   0.04%     142.2MiB / 7.695GiB   1.81%     8
+plantrelay-db-1    0.00%     31MiB / 7.695GiB      0.39%     9
+
+--- 4. Disk usage -------------------------------------------------------
+$ df -h .
+Filesystem                Size      Used Available Use% Mounted on
+C:\                     475.9G    448.5G     27.4G  94% /app
+$ docker system df
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          14        7         5.173GB   2.214GB (42%)
+Containers      9         3         6.468MB   4.166MB (64%)
+Local Volumes   3         3         1.194GB   0B (0%)
+Build Cache     69        0         3.379GB   1.02GB
+
+--- 5. Photo storage ----------------------------------------------------
+Storage backend (from .env): local
+(local mode or local storage backend - S3 check skipped)
+
+--- 6. Recent web logs (last 12 lines) ----------------------------------
+web-1  | 172.18.0.1 - - [17/Dec/2026:14:00:55 +0000] "GET /health HTTP/1.1" 200 85 "-" "opencode/latest/2.6.0/cli"
+web-1  | 172.18.0.1 - - [17/Dec/2026:14:00:55 +0000] "GET /v1/models HTTP/1.1" 404 1221 "-" "opencode/latest/2.6.0/cli"
+web-1  | 127.0.0.1 - - [17/Dec/2026:14:00:58 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | 127.0.0.1 - - [17/Dec/2026:14:01:14 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | 172.18.0.1 - - [17/Dec/2026:14:01:25 +0000] "GET /health HTTP/1.1" 200 85 "-" "opencode/latest/2.6.0/cli"
+web-1  | 172.18.0.1 - - [17/Dec/2026:14:01:25 +0000] "GET /v1/models HTTP/1.1" 404 1221 "-" "opencode/latest/2.6.0/cli"
+web-1  | 127.0.0.1 - - [17/Dec/2026:14:01:31 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | 127.0.0.1 - - [17/Dec/2026:14:01:46 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | 172.18.0.1 - - [17/Dec/2026:14:01:55 +0000] "GET /health HTTP/1.1" 200 85 "-" "opencode/latest/2.6.0/cli"
+web-1  | 172.18.0.1 - - [17/Dec/2026:14:01:55 +0000] "GET /v1/models HTTP/1.1" 404 1221 "-" "opencode/latest/2.6.0/cli"
+web-1  | 127.0.0.1 - - [17/Dec/2026:14:02:02 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | 172.18.0.1 - - [17/Dec/2026:14:02:03 +0000] "GET /health HTTP/1.1" 200 85 "-" "curl/8.24.0"
+
+--- 7. Recent db logs (last 8 lines) ------------------------------------
+db-1  | 2026-12-17 13:53:10.514 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1  | 2026-12-17 13:53:10.514 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1  | 2026-12-17 13:53:10.514 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1  | 2026-12-17 13:53:10.523 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1  | 2026-12-17 13:53:10.538 UTC [30] LOG:  database system was shut down at 2026-12-17 13:53:04 UTC
+db-1  | 2026-12-17 13:53:10.556 UTC [1] LOG:  database system is ready to accept connections
+db-1  | 2026-12-17 13:58:10.639 UTC [28] LOG:  checkpoint starting: time
+db-1  | 2026-12-17 13:58:28.546 UTC [28] LOG:  checkpoint complete: wrote 179 buffers (1.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=17.707 s, sync=0.153 s, total=17.907 s; sync files=535, longest=0.014 s, average=0.001 s; distance=3222 kB, estimate=3222 kB; lsn=0/2D46B60, redo lsn=0/2D46B28
+
+=====================================================================
+RESULT: OK - no problems detected.

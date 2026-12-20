@@ -1,0 +1,65 @@
+Generated: 2026-12-18T13:04:29Z (UTC)
+Title    : IAM: instance profile used by EC2 (Learner Lab pre-provisioned role)
+Region   : us-east-1
+
+Note: Learner Lab normally blocks iam:CreateRole / CreatePolicy. The workload uses the
+pre-provisioned LabInstanceProfile / LabRole; no access keys are stored on the instance.
+
+$ aws iam get-instance-profile --instance-profile-name <IAM_INSTANCE_PROFILE>
+{
+    "InstanceProfileName": "LabInstanceProfile",
+    "Arn": "arn:aws:iam::751845968423:instance-profile/LabInstanceProfile",
+    "Roles": [
+        {
+            "RoleName": "LabRole",
+            "Arn": "arn:aws:iam::751845968423:role/LabRole"
+        }
+    ]
+}
+
+$ aws iam list-attached-role-policies --role-name LabRole
+{
+    "AttachedPolicies": [
+        {
+            "PolicyName": "c234022a5883450l19210938t1w751845968423-VocLabPolicy2-X363wBGzAf3m",
+            "PolicyArn": "arn:aws:iam::751845968423:policy/c234022a5883450l19210938t1w751845968423-VocLabPolicy2-X363wBGzAf3m"
+        },
+        {
+            "PolicyName": "c234022a5883450l19210938t1w751845968423-VocLabPolicy1-uIgQnrn9IKH2",
+            "PolicyArn": "arn:aws:iam::751845968423:policy/c234022a5883450l19210938t1w751845968423-VocLabPolicy1-uIgQnrn9IKH2"
+        },
+        {
+            "PolicyName": "c234022a5883450l19210938t1w751845968423-VocLabPolicy3-7gBw2Ir3ObLf",
+            "PolicyArn": "arn:aws:iam::751845968423:policy/c234022a5883450l19210938t1w751845968423-VocLabPolicy3-7gBw2Ir3ObLf"
+        },
+        {
+            "PolicyName": "AmazonSSMManagedInstanceCore",
+            "PolicyArn": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+        },
+        {
+            "PolicyName": "AmazonEKSClusterPolicy",
+            "PolicyArn": "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+        },
+        {
+            "PolicyName": "AmazonEC2ContainerRegistryReadOnly",
+            "PolicyArn": "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+        },
+        {
+            "PolicyName": "AmazonEKSWorkerNodePolicy",
+            "PolicyArn": "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
+        }
+    ]
+}
+
+$ aws iam list-role-policies --role-name LabRole
+{
+    "PolicyNames": []
+}
+
+$ aws iam get-role --role-name LabRole (selected fields)
+{
+    "RoleName": "LabRole",
+    "Arn": "arn:aws:iam::751845968423:role/LabRole",
+    "CreateDate": "2026-12-18T12:23:15+00:00",
+    "MaxSessionDuration": 3600
+}

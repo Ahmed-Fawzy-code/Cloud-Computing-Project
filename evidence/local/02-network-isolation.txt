@@ -1,0 +1,29 @@
+Generated: 2026-12-17T13:52:31+00:00 (UTC)
+
+
+===== Is the database port published to the host? =====
+$ docker compose port db 5432
+exit code: 0
+':0'  (Compose prints ':0' when no host port is published)
+[PASS] docker compose port db 5432 reports no published port
+
+===== Database container port bindings =====
+$ docker inspect 5c8e23fa8333c3f90e918a40ff924f49277c9b598c323c36164dc30b8594eed6 --format '{{json .NetworkSettings.Ports}}'
+{"5432/tcp":null}
+[PASS] db container has no host port binding for 5432/tcp
+
+===== Blocked path 1: connect from the host to 127.0.0.1:5432 =====
+$ python: socket.create_connection(('127.0.0.1', 5432), timeout=2)
+Connection refused/blocked as expected (TimeoutError: timed out)
+[PASS] host cannot reach PostgreSQL on 127.0.0.1:5432 - TimeoutError: timed out
+
+===== Blocked path 2: connect to port 5432 on the web host address =====
+$ python: socket.create_connection(('localhost', 5432), timeout=2)
+Connection refused/blocked as expected (TimeoutError: timed out)
+[PASS] no database port is exposed on localhost:5432 - TimeoutError: timed out
+
+===== Allowed path: web container connects to db:5432 over the Compose network =====
+$ docker compose exec -T web python -c "socket.create_connection(('db', 5432))"
+exit code: 0
+connected to db:5432 from web container, peer = ('172.18.0.2', 5432)
+[PASS] web container can reach db:5432 over the internal Compose network

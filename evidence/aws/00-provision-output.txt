@@ -1,0 +1,58 @@
+PlantRelay provisioning plan
+--------------------------------
+AWS caller      : arn:aws:sts::751845968423:assumed-role/voclabs/user5547000=belal.zaki.2024@aiu.edu.eg
+Account ID      : 751845968423
+Region / AZ     : us-east-1 / us-east-1a
+VPC             : 10.0.0.0/16
+Public subnet   : 10.0.1.0/24  (0.0.0.0/0 -> Internet Gateway)
+Private subnet  : 10.0.2.0/24  (no route to the Internet Gateway)
+Security group  : TCP 80 from 0.0.0.0/0, TCP 22 from 156.212.52.62/32 only, no database port
+EC2 instance    : t3.micro, Amazon Linux 2023 (x86_64), key pair 'vockey'
+Instance profile: LabInstanceProfile (pre-provisioned by Learner Lab)
+EBS data volume : 20 GiB gp3 in us-east-1a, attached as /dev/sdf, mounted at /mnt/plantrelay-data
+S3 bucket       : plantrelay-photos-751845968423-us-east-1 (private, versioning on, SSE-S3)
+App storage     : s3
+
+[12:43:56] === 1/7 Creating VPC, subnets, Internet Gateway and route tables ===
+[12:43:59] VPC: vpc-0f17421600cc06767
+[12:44:11] Internet Gateway: igw-0c2d6a5dbd27a3b4a (attached)
+[12:44:18] Public subnet:  subnet-064cfd48b4bfce433 (10.0.1.0/24, us-east-1a)
+[12:44:21] Private subnet: subnet-0144cf2870535be59 (10.0.2.0/24, us-east-1a)
+[12:44:29] Public route table:  rtb-0bddded350b0c4406 (0.0.0.0/0 -> igw-0c2d6a5dbd27a3b4a)
+[12:44:35] Private route table: rtb-0528dc5931457d85e (local route only - no Internet route)
+
+[12:44:35] === 2/7 Creating the web security group ===
+[12:44:43] Security group: sg-005550287e46ed876 (80 from 0.0.0.0/0, 22 from 156.212.52.62/32; nothing else)
+
+[12:44:43] === 3/7 Creating the S3 photo bucket ===
+[12:44:54] S3 bucket: plantrelay-photos-751845968423-us-east-1 (versioning enabled, Block Public Access enabled, SSE-S3)
+
+[12:44:54] === 4/7 Looking up the latest Amazon Linux 2023 AMI ===
+[12:44:56] AMI: ami-00f520ee0512d18fc
+
+[12:44:56] === 5/7 Launching the EC2 instance ===
+[12:45:01] Instance: i-0575cd12f6b1947bc (t3.micro) - waiting for running + status checks...
+[12:47:48] Instance is running at 32.192.190.210 (AZ us-east-1a)
+
+[12:47:48] === 6/7 Creating and attaching the EBS data volume ===
+[12:47:51] Data volume: vol-07d5837f82a0fbbf6 (20 GiB gp3 in us-east-1a) - waiting for available...
+[12:48:00] Data volume attached as /dev/sdf (cloud-init will format and mount it at /mnt/plantrelay-data)
+
+[12:48:00] === 7/7 Provisioning complete ===
+
+Resources created (saved in /mnt/c/Users/Belal/Desktop/plantRelay/deploy/aws/.state.env):
+  Region / AZ          : us-east-1 / us-east-1a
+  VPC                  : vpc-0f17421600cc06767 (10.0.0.0/16)
+  Public subnet        : subnet-064cfd48b4bfce433 (10.0.1.0/24)  -> public route table rtb-0bddded350b0c4406
+  Private subnet       : subnet-0144cf2870535be59 (10.0.2.0/24) -> private route table rtb-0528dc5931457d85e (no IGW route)
+  Internet Gateway     : igw-0c2d6a5dbd27a3b4a
+  Security group       : sg-005550287e46ed876
+  EC2 instance         : i-0575cd12f6b1947bc (t3.micro) at 32.192.190.210
+  EBS data volume      : vol-07d5837f82a0fbbf6 (20 GiB, us-east-1a)
+  S3 bucket            : plantrelay-photos-751845968423-us-east-1
+  AMI                  : ami-00f520ee0512d18fc
+
+The instance is still running its first-boot setup (Docker install + EBS mount),
+which usually takes 2-4 minutes. Next step:
+
+  ./02-deploy-app.sh

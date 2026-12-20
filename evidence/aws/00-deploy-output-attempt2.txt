@@ -1,0 +1,35 @@
+
+[12:49:06] === 1/5 Resolving the current public IP of instance i-0575cd12f6b1947bc ===
+[12:49:14] Instance i-0575cd12f6b1947bc is running at 32.192.190.210
+
+[12:49:14] === 2/5 Waiting for SSH and the first-boot setup ===
+[12:49:17] SSH works. Waiting for cloud-init (Docker install + EBS mount) - up to 6 minutes...
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+/dev/nvme1n1     20G   32K   19G   1% /mnt/plantrelay-data
+[12:49:21] Bootstrap complete: /mnt/plantrelay-data is mounted and Docker Compose is available
+
+[12:49:21] === 3/5 Copying the application files to /opt/plantrelay on the instance ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[12:49:23] Files copied
+
+[12:49:23] === 4/5 Preparing the environment file on the instance ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Generated .env on the instance with fresh random secrets.
+
+[12:49:25] === 5/5 Building and starting the Compose stack (first build takes several minutes) ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+[12:49:27] WARNING: docker compose up failed. Diagnostics from the instance:
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+[12:49:29] ERROR: Deployment failed - see the diagnostics above.

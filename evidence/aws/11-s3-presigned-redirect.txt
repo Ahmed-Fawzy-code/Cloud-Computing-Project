@@ -1,0 +1,26 @@
+Generated: 2026-12-18T13:05:28Z (UTC)
+Title    : S3 controlled access: photo route redirects to a short-lived presigned URL (T4)
+Region   : us-east-1
+
+$ curl -fsSI http://32.192.190.210/plants/2/photo  (X-Amz-Signature redacted)
+HTTP/1.1 302 FOUND
+Server: gunicorn
+Date: Fri, 18 Dec 2026 13:05:30 GMT
+Connection: keep-alive
+Content-Type: text/html; charset=utf-8
+Content-Length: 3775
+Location: https://plantrelay-photos-751845968423-us-east-1.s3.amazonaws.com/plants/2/photo?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=<redacted>&X-Amz-Date=20261218T130530Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Security-Token=<redacted>&X-Amz-Signature=<redacted>
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: same-origin
+Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'
+
+
+Expected: HTTP 302 with Location pointing at https://<bucket>.s3.<region>.amazonaws.com/plants/<id>/photo
+and X-Amz-Expires=<S3_PRESIGN_EXPIRY> (short-lived, signed with the EC2 instance-role credentials).
+
+--- Bucket is private: an unsigned request to the object URL is denied ---
+$ curl -s -o /dev/null -w 'HTTP %{http_code}\n' https://plantrelay-photos-751845968423-us-east-1.s3.us-east-1.amazonaws.com/plants/2/photo
+HTTP 403
+Expected: HTTP 403 (AccessDenied) without a valid presigned signature.

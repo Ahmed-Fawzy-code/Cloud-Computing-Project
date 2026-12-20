@@ -1,0 +1,157 @@
+
+[12:50:12] === 1/5 Resolving the current public IP of instance i-0575cd12f6b1947bc ===
+[12:50:17] Instance i-0575cd12f6b1947bc is running at 32.192.190.210
+
+[12:50:17] === 2/5 Waiting for SSH and the first-boot setup ===
+[12:50:19] SSH works. Waiting for cloud-init (Docker install + EBS mount) - up to 6 minutes...
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+/dev/nvme1n1     20G   32K   19G   1% /mnt/plantrelay-data
+[12:50:23] Bootstrap complete: /mnt/plantrelay-data is mounted and Docker Compose is available
+
+[12:50:24] === 3/5 Copying the application files to /opt/plantrelay on the instance ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[12:50:27] Files copied
+
+[12:50:27] === 4/5 Preparing the environment file on the instance ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Keeping the existing .env (database password and app secret stay unchanged).
+
+[12:50:29] === 5/5 Building and starting the Compose stack (first build takes several minutes) ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ Image postgres:16-alpine Pulling 
+ da0a1c98e295 Pulling fs layer 0B
+ 5cc3e427388f Pulling fs layer 0B
+ a2b870166818 Pulling fs layer 0B
+ 365c3ede7f06 Pulling fs layer 0B
+ eb01f9050cf3 Pulling fs layer 0B
+ f13777ce9bf7 Pulling fs layer 0B
+ 13b47050507d Pulling fs layer 0B
+ 59224c287858 Pulling fs layer 0B
+ a748ab29c343 Pulling fs layer 0B
+ 0b8a90c2df3c Pulling fs layer 0B
+ f13777ce9bf7 Waiting 0B
+ 13b47050507d Waiting 0B
+ 59224c287858 Waiting 0B
+ a748ab29c343 Waiting 0B
+ 0b8a90c2df3c Waiting 0B
+ 365c3ede7f06 Waiting 0B
+ eb01f9050cf3 Waiting 0B
+ a2b870166818 Downloading 16.38kB
+ 5cc3e427388f Downloading 1.001kB
+ 5cc3e427388f Verifying Checksum 0B
+ 5cc3e427388f Download complete 0B
+ da0a1c98e295 Downloading 50.67kB
+ a2b870166818 Downloading 901.1kB
+ a2b870166818 Verifying Checksum 0B
+ a2b870166818 Download complete 0B
+ da0a1c98e295 Verifying Checksum 0B
+ da0a1c98e295 Download complete 0B
+ da0a1c98e295 Extracting 65.54kB
+ 365c3ede7f06 Downloading 170B
+ 365c3ede7f06 Verifying Checksum 0B
+ 365c3ede7f06 Download complete 0B
+ eb01f9050cf3 Downloading 116B
+ eb01f9050cf3 Verifying Checksum 0B
+ eb01f9050cf3 Download complete 0B
+ f13777ce9bf7 Downloading 539.8kB
+ 13b47050507d Downloading 9.675kB
+ 59224c287858 Downloading 169B
+ 13b47050507d Verifying Checksum 0B
+ 13b47050507d Download complete 0B
+ 59224c287858 Verifying Checksum 0B
+ 59224c287858 Download complete 0B
+ da0a1c98e295 Extracting 1.704MB
+ a748ab29c343 Downloading 6.175kB
+ a748ab29c343 Verifying Checksum 0B
+ a748ab29c343 Download complete 0B
+ 0b8a90c2df3c Downloading 185B
+ 0b8a90c2df3c Verifying Checksum 0B
+ 0b8a90c2df3c Download complete 0B
+ f13777ce9bf7 Downloading 10.77MB
+ da0a1c98e295 Extracting 3.801MB
+ da0a1c98e295 Extracting 3.874MB
+ f13777ce9bf7 Downloading 23.15MB
+ da0a1c98e295 Pull complete 0B
+ 5cc3e427388f Extracting 1.001kB
+ 5cc3e427388f Extracting 1.001kB
+ 5cc3e427388f Pull complete 0B
+ a2b870166818 Extracting 32.77kB
+ a2b870166818 Extracting 901.1kB
+ a2b870166818 Pull complete 0B
+ 365c3ede7f06 Extracting 170B
+ 365c3ede7f06 Extracting 170B
+ f13777ce9bf7 Downloading 33.79MB
+ 365c3ede7f06 Pull complete 0B
+ eb01f9050cf3 Extracting 116B
+ eb01f9050cf3 Extracting 116B
+ eb01f9050cf3 Pull complete 0B
+ f13777ce9bf7 Downloading 44.42MB
+ f13777ce9bf7 Downloading 54.54MB
+ f13777ce9bf7 Downloading 64.65MB
+ f13777ce9bf7 Downloading 74.77MB
+ f13777ce9bf7 Downloading 84.88MB
+ f13777ce9bf7 Downloading 95MB
+ f13777ce9bf7 Downloading 105.1MB
+ f13777ce9bf7 Verifying Checksum 0B
+ f13777ce9bf7 Download complete 0B
+ f13777ce9bf7 Extracting 557.1kB
+ f13777ce9bf7 Extracting 2.785MB
+ f13777ce9bf7 Extracting 7.799MB
+ f13777ce9bf7 Extracting 12.81MB
+ f13777ce9bf7 Extracting 17.83MB
+ f13777ce9bf7 Extracting 23.4MB
+ f13777ce9bf7 Extracting 28.97MB
+ f13777ce9bf7 Extracting 33.98MB
+ f13777ce9bf7 Extracting 38.99MB
+ f13777ce9bf7 Extracting 44.01MB
+ f13777ce9bf7 Extracting 49.02MB
+ f13777ce9bf7 Extracting 54.03MB
+ f13777ce9bf7 Extracting 57.38MB
+ f13777ce9bf7 Extracting 59.05MB
+ f13777ce9bf7 Extracting 61.83MB
+ f13777ce9bf7 Extracting 64.62MB
+ f13777ce9bf7 Extracting 69.63MB
+ f13777ce9bf7 Extracting 74.09MB
+ f13777ce9bf7 Extracting 77.99MB
+ f13777ce9bf7 Extracting 83MB
+ f13777ce9bf7 Extracting 84.12MB
+ f13777ce9bf7 Extracting 85.23MB
+ f13777ce9bf7 Extracting 87.46MB
+ f13777ce9bf7 Extracting 90.24MB
+ f13777ce9bf7 Extracting 93.03MB
+ f13777ce9bf7 Extracting 96.37MB
+ f13777ce9bf7 Extracting 99.71MB
+ f13777ce9bf7 Extracting 101.4MB
+ f13777ce9bf7 Extracting 106.4MB
+ f13777ce9bf7 Extracting 111.4MB
+ f13777ce9bf7 Extracting 114.2MB
+ f13777ce9bf7 Pull complete 0B
+ 13b47050507d Extracting 9.675kB
+ 13b47050507d Extracting 9.675kB
+ 13b47050507d Pull complete 0B
+ 59224c287858 Extracting 169B
+ 59224c287858 Extracting 169B
+ 59224c287858 Pull complete 0B
+ a748ab29c343 Extracting 6.175kB
+ a748ab29c343 Extracting 6.175kB
+ a748ab29c343 Pull complete 0B
+ 0b8a90c2df3c Extracting 185B
+ 0b8a90c2df3c Extracting 185B
+ 0b8a90c2df3c Pull complete 0B
+ Image postgres:16-alpine Pulled 
+ Image plantrelay-web:local Building 
+compose build requires buildx 0.17.0 or later
+[12:50:37] WARNING: docker compose up failed. Diagnostics from the instance:
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+[12:50:38] ERROR: Deployment failed - see the diagnostics above.

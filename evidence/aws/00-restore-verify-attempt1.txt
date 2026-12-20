@@ -1,0 +1,30 @@
+
+[12:57:42] === 1/5 Checking snapshot snap-072422ae4a122232f ===
+[12:57:48] Snapshot is completed. Database identifiers for the check: user=plantrelay db=plantrelay
+
+[12:57:48] === 2/5 Creating a new volume from the snapshot in us-east-1a ===
+[12:57:53] Restored volume: vol-03b58d55c9560e992 - waiting for available...
+
+[12:57:55] === 3/5 Attaching the restored volume to i-0575cd12f6b1947bc as /dev/sdg ===
+[12:58:02] Attached. Waiting for the disk to appear inside the instance...
+
+[12:58:02] === 4/5 Mounting the restored volume and verifying the data ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ls: cannot open directory '/mnt/plantrelay-restore/postgres': Permission denied
+Restored device inside the instance : /dev/nvme2n1
+Filesystem on restored device      : /dev/nvme2n1: LABEL="plantrelay-data" UUID="a1f20283-3a03-42c7-8d23-1e099306efab" BLOCK_SIZE="4096" TYPE="ext4"
+
+--- Top-level contents of the restored volume ---
+total 28
+drwxr-xr-x.  5 root root  4096 Dec 18 12:48 .
+drwxr-xr-x.  4 root root    55 Dec 18 12:58 ..
+drwx------.  2 root root 16384 Dec 18 12:47 lost+found
+drwx------. 19   70   70  4096 Dec 18 12:52 postgres
+drwxr-x---.  2 1001 1001  4096 Dec 18 12:48 uploads
+
+--- postgres/ data directory (first 12 entries) ---
+[12:58:05] ERROR: Restore verification FAILED - see the output above.
+[12:58:05] Removing the temporary restored volume vol-03b58d55c9560e992...
+[12:58:29] Temporary restored volume deleted.

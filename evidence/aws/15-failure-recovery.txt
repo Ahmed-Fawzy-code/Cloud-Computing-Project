@@ -1,0 +1,66 @@
+Generated: 2026-12-18T13:03:09Z
+Instance : i-0575cd12f6b1947bc (32.192.190.210)
+
+===================== T3: persistence after recreating the web container =====================
+Plant id 2: detail HTTP 200, photo sha256 before = 3b47342c7fe4057f1117a56b387b64335281f9a11bd9603df41c30f9771d2b20
+$ docker compose -f compose.yaml -f compose.aws.yaml up -d --force-recreate web
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ Container plantrelay-db-1 Running 
+ Container plantrelay-web-1 Recreate 
+ Container plantrelay-web-1 Recreated 
+ Container plantrelay-db-1 Waiting 
+ Container plantrelay-db-1 Healthy 
+ Container plantrelay-web-1 Starting 
+ Container plantrelay-web-1 Started 
+Health after recreate: HTTP 200 (ready in 5s)
+Plant id 2: detail HTTP 200, photo sha256 after  = 3b47342c7fe4057f1117a56b387b64335281f9a11bd9603df41c30f9771d2b20
+[PASS] Plant record and photo survived web container recreation (identical SHA-256)
+
+===================== T8: database outage, diagnosis and recovery =====================
+$ docker compose -f compose.yaml -f compose.aws.yaml stop db
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ Container plantrelay-db-1 Stopping 
+ Container plantrelay-db-1 Stopped 
+After stopping db: HTTP 503 after 0s; body: {"database":"error","status":"unavailable","time":"2026-12-18T13:03:26+00:00"}
+
+--- Diagnosis: web logs around the outage ---
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+web-1  | [2026-12-18 13:03:19 +0000] [10] [INFO] Booting worker with pid: 10
+web-1  | [2026-12-18 13:03:20 +0000] [7] [INFO] Control socket listening at /home/app/.gunicorn/gunicorn.ctl
+web-1  | 2026-12-18 13:03:21,094 INFO botocore.credentials: Found credentials from IAM Role: LabRole
+web-1  | 2026-12-18 13:03:21,265 INFO botocore.credentials: Found credentials from IAM Role: LabRole
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:03:21 +0000] "GET /health HTTP/1.1" 200 82 "-" "curl/8.18.0"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:03:21 +0000] "GET /plants/2 HTTP/1.1" 200 8006 "-" "curl/8.18.0"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:03:22 +0000] "GET /plants/2/photo HTTP/1.1" 302 3775 "-" "curl/8.18.0"
+web-1  | 156.212.52.62 - - [18/Dec/2026:13:03:26 +0000] "GET /health HTTP/1.1" 503 79 "-" "curl/8.18.0"
+
+--- Diagnosis: compose status ---
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+NAME               IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                             PORTS
+plantrelay-db-1    postgres:16-alpine     "docker-entrypoint.s…"   db        11 minutes ago   Exited (0) 5 seconds ago           
+plantrelay-web-1   plantrelay-web:local   "sh -c 'python -m ap…"   web       15 seconds ago   Up 13 seconds (health: starting)   0.0.0.0:80->8000/tcp, [::]:80->8000/tcp
+
+$ docker compose -f compose.yaml -f compose.aws.yaml start db
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ Container plantrelay-db-1 Starting 
+ Container plantrelay-db-1 Started 
+After starting db: HTTP 200, recovery took 0s; body: {"database":"ok","status":"ok","storage":"s3","time":"2026-12-18T13:03:33+00:00"}
+
+--- Final compose status ---
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+NAME               IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                             PORTS
+plantrelay-db-1    postgres:16-alpine     "docker-entrypoint.s…"   db        11 minutes ago   Up 2 seconds (health: starting)    5432/tcp
+plantrelay-web-1   plantrelay-web:local   "sh -c 'python -m ap…"   web       20 seconds ago   Up 18 seconds (health: starting)   0.0.0.0:80->8000/tcp, [::]:80->8000/tcp
+[PASS] /health returned 503 while db was stopped and 200 again after starting db

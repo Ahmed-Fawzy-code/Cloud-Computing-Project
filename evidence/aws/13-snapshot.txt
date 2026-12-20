@@ -1,0 +1,33 @@
+[12:56:20] Stopping the db container briefly for a consistent snapshot...
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ Container plantrelay-db-1 Stopping 
+ Container plantrelay-db-1 Stopped 
+
+[12:56:23] === Creating snapshot of volume vol-07d5837f82a0fbbf6 ===
+[12:56:26] Snapshot created: snap-072422ae4a122232f - waiting until completed (usually a few minutes)...
+----------------------------------------------------------------------
+|                          DescribeSnapshots                         |
++----------------+---------------------------------------------------+
+|  Description   |  plantrelay data volume snapshot 20261218-125615  |
+|  Encrypted     |  True                                             |
+|  Progress      |  100%                                             |
+|  SnapshotId    |  snap-072422ae4a122232f                           |
+|  StartTime     |  2026-12-18T12:56:26.512000+00:00                 |
+|  State         |  completed                                        |
+|  VolumeId      |  vol-07d5837f82a0fbbf6                            |
+|  VolumeSizeGiB |  20                                               |
++----------------+---------------------------------------------------+
+
+Snapshot snap-072422ae4a122232f is completed and recorded in /mnt/c/Users/Belal/Desktop/plantRelay/deploy/aws/.snapshots.log.
+
+Verify restoration to a NEW volume (does not touch the live volume):
+  ./04-restore-verify.sh --snapshot-id snap-072422ae4a122232f
+[12:57:18] Starting the db container again...
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ Container plantrelay-db-1 Starting 
+ Container plantrelay-db-1 Started 
+[12:57:21] Application is healthy again: http://32.192.190.210/health

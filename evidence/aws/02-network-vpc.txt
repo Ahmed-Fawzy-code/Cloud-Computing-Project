@@ -1,0 +1,144 @@
+Generated: 2026-12-18T13:03:52Z (UTC)
+Title    : VPC, subnets, Internet Gateway, route tables and security group
+Region   : us-east-1
+
+$ aws ec2 describe-vpcs --vpc-ids <VPC_ID>
+{
+    "Vpcs": [
+        {
+            "OwnerId": "751845968423",
+            "InstanceTenancy": "default",
+            "CidrBlockAssociationSet": [
+                {
+                    "AssociationId": "vpc-cidr-assoc-05d85b463817945a0",
+                    "CidrBlock": "10.0.0.0/16",
+                    "CidrBlockState": {
+                        "State": "associated"
+                    }
+                }
+            ],
+            "IsDefault": false,
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "plantrelay"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "plantrelay-vpc"
+                }
+            ],
+            "BlockPublicAccessStates": {
+                "InternetGatewayBlockMode": "off"
+            },
+            "VpcId": "vpc-0f17421600cc06767",
+            "State": "available",
+            "CidrBlock": "10.0.0.0/16",
+            "DhcpOptionsId": "dopt-00f606a10a1826afd"
+        }
+    ]
+}
+
+$ aws ec2 describe-subnets --filters Name=vpc-id,Values=<VPC_ID>
+-------------------------------------------------------------------------------------------------------------------------------------
+|                                                          DescribeSubnets                                                          |
++------------------+--------------+----------------------+----------------------------+----------------+----------------------------+
+| AvailabilityZone |  CidrBlock   | MapPublicIpOnLaunch  |           Name             | RouteTableId   |         SubnetId           |
++------------------+--------------+----------------------+----------------------------+----------------+----------------------------+
+|  us-east-1a      |  10.0.1.0/24 |  True                |  plantrelay-public-subnet  |  None          |  subnet-064cfd48b4bfce433  |
+|  us-east-1a      |  10.0.2.0/24 |  False               |  plantrelay-private-subnet |  None          |  subnet-0144cf2870535be59  |
++------------------+--------------+----------------------+----------------------------+----------------+----------------------------+
+
+$ aws ec2 describe-internet-gateways --filters Name=attachment.vpc-id,Values=<VPC_ID>
+---------------------------
+|DescribeInternetGateways |
++-------------------------+
+|    InternetGatewayId    |
++-------------------------+
+|  igw-0c2d6a5dbd27a3b4a  |
++-------------------------+
+||      Attachments      ||
+|+-----------------------+|
+||  available            ||
+|+-----------------------+|
+
+$ aws ec2 describe-route-tables --filters Name=vpc-id,Values=<VPC_ID>
+   (public table has 0.0.0.0/0 -> igw-...; private table has ONLY the local VPC route)
+[
+    {
+        "Name": "plantrelay-private-rt",
+        "RouteTableId": "rtb-0528dc5931457d85e",
+        "AssociatedSubnets": [
+            "subnet-0144cf2870535be59"
+        ],
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "Target": "local"
+            }
+        ]
+    },
+    {
+        "Name": null,
+        "RouteTableId": "rtb-02ecbd65cfb93270c",
+        "AssociatedSubnets": [],
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "Target": "local"
+            }
+        ]
+    },
+    {
+        "Name": "plantrelay-public-rt",
+        "RouteTableId": "rtb-0bddded350b0c4406",
+        "AssociatedSubnets": [
+            "subnet-064cfd48b4bfce433"
+        ],
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "Target": "local"
+            },
+            {
+                "Destination": "0.0.0.0/0",
+                "Target": "igw-0c2d6a5dbd27a3b4a"
+            }
+        ]
+    }
+]
+
+$ aws ec2 describe-security-groups --group-ids <SG_ID>
+   (only TCP 80 from 0.0.0.0/0 and TCP 22 from SSH_CIDR - no database rule)
+[
+    {
+        "GroupName": "plantrelay-web-sg",
+        "GroupId": "sg-005550287e46ed876",
+        "Ingress": [
+            {
+                "Protocol": "tcp",
+                "FromPort": 80,
+                "ToPort": 80,
+                "Ranges": [
+                    "0.0.0.0/0"
+                ]
+            },
+            {
+                "Protocol": "tcp",
+                "FromPort": 22,
+                "ToPort": 22,
+                "Ranges": [
+                    "156.212.52.62/32"
+                ]
+            }
+        ],
+        "Egress": [
+            {
+                "Protocol": "-1",
+                "Ranges": [
+                    "0.0.0.0/0"
+                ]
+            }
+        ]
+    }
+]

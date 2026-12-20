@@ -1,0 +1,26 @@
+PlantRelay smoke test against http://32.192.190.210
+
+[PASS] GET /health returns 200 - status=200
+[PASS] health reports database ok - payload={'database': 'ok', 'status': 'ok', 'storage': 's3', 'time': '2026-12-18T12:53:14+00:00'}
+[PASS] GET / dashboard loads - status=200
+[PASS] GET /plants/new registration form loads - status=200
+[PASS] POST /plants/new redirects to the new plant - status=302 location=/plants/3
+       -> created plant id 3
+[PASS] plant detail shows the registered name
+[PASS] new plant starts with no watering logged
+[PASS] photo is served from storage - status=200 bytes=74
+[PASS] POST care log redirects to care history - status=302
+[PASS] care history lists the new record
+[PASS] watering status updates after logging
+[PASS] POST edit redirects to the plant - status=302
+[PASS] edited name is shown
+[PASS] current photo is the replacement - status=200 bytes=74
+[PASS] photo history lists current + previous version - restorable_versions=1
+[PASS] restore version redirects back to history - status=302
+[PASS] restored photo matches the original upload - status=200 bytes=74
+[PASS] restore keeps all earlier versions - previous_versions=2
+[PASS] dashboard lists the plant
+[PASS] cleanup deletes the smoke-test plant - status=302
+[PASS] deleted plant returns 404 - status=404
+
+21 checks passed, 0 failed

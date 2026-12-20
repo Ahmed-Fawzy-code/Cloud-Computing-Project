@@ -1,0 +1,73 @@
+Generated: 2026-12-17T13:52:55+00:00 (UTC)
+
+
+===== Step 1: register a plant with a photo =====
+$ POST /plants/new (multipart)
+HTTP 302, Location: /plants/8
+[PASS] test plant registered with photo - plant id 8
+
+===== Step 2: read the photo before recreation =====
+$ GET /plants/8/photo
+HTTP 200, bytes=74, sha256=379e570c68b41817611814b26ab9d3806b40370c4be42aa84791f028afe65101
+[PASS] photo readable before recreation
+
+===== Step 3: recreate the web container =====
+$ docker compose up -d --force-recreate --no-deps web
+exit code: 0
+Container plantrelay-web-1 Recreate 
+ Container plantrelay-web-1 Recreated 
+ Container plantrelay-web-1 Starting 
+ Container plantrelay-web-1 Started
+[PASS] web becomes healthy again after container recreation - 6.2s, last=(200, '{"database":"ok","status":"ok","storage":"local","time":"2026-12-17T13:52:40+00:00"}')
+
+===== Step 4: verify data after web container recreation =====
+$ GET /plants/8 and GET /plants/8/photo
+detail HTTP 200, name present: True
+photo HTTP 200, bytes=74, sha256=379e570c68b41817611814b26ab9d3806b40370c4be42aa84791f028afe65101
+[PASS] plant record survives web container recreation
+[PASS] photo file survives web container recreation
+
+===== Step 5: stop and remove containers and the Compose network (volumes kept) =====
+$ docker compose down
+exit code: 0
+Container plantrelay-web-1 Stopping 
+ Container plantrelay-web-1 Stopped 
+ Container plantrelay-web-1 Removing 
+ Container plantrelay-web-1 Removed 
+ Container plantrelay-db-1 Stopping 
+ Container plantrelay-db-1 Stopped 
+ Container plantrelay-db-1 Removing 
+ Container plantrelay-db-1 Removed 
+ Network plantrelay_plantrelay-internal Removing 
+ Network plantrelay_plantrelay-internal Removed
+
+===== Step 6: start the stack again from scratch =====
+$ docker compose up -d
+exit code: 0
+Network plantrelay_plantrelay-internal Creating 
+ Network plantrelay_plantrelay-internal Creating 
+ Network plantrelay_plantrelay-internal Created 
+ Network plantrelay_plantrelay-internal Created 
+ Container plantrelay-db-1 Creating 
+ Container plantrelay-db-1 Created 
+ Container plantrelay-web-1 Creating 
+ Container plantrelay-web-1 Created 
+ Container plantrelay-db-1 Starting 
+ Container plantrelay-db-1 Started 
+ Container plantrelay-db-1 Waiting 
+ Container plantrelay-db-1 Healthy 
+ Container plantrelay-web-1 Starting 
+ Container plantrelay-web-1 Started
+[PASS] stack becomes healthy after 'docker compose down' + 'up -d' - 5.3s, last=(200, '{"database":"ok","status":"ok","storage":"local","time":"2026-12-17T13:52:55+00:00"}')
+
+===== Step 7: verify data after full stack restart =====
+$ GET /plants/8 and GET /plants/8/photo
+detail HTTP 200, name present: True
+photo HTTP 200, bytes=74, sha256=379e570c68b41817611814b26ab9d3806b40370c4be42aa84791f028afe65101
+[PASS] plant record survives full stack restart (named volumes)
+[PASS] photo file survives full stack restart (named volumes)
+
+===== Step 8: delete the persistence-test plant =====
+$ POST /plants/8/delete then GET /plants/8
+delete HTTP 302, follow-up GET HTTP 404
+[PASS] test plant deleted cleanly

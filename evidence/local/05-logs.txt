@@ -1,0 +1,48 @@
+Generated: 2026-12-17T13:53:18+00:00 (UTC)
+
+
+===== Recent web container logs =====
+$ docker compose logs --tail 20 web
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:52:55 +0000] "GET /health HTTP/1.1" 200 85 "-" "opencode/latest/2.6.0/cli"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:52:55 +0000] "GET /v1/models HTTP/1.1" 404 1221 "-" "opencode/latest/2.6.0/cli"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:52:55 +0000] "GET /plants/8 HTTP/1.1" 200 5290 "-" "Python-urllib/3.13"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:52:55 +0000] "GET /plants/8/photo HTTP/1.1" 200 74 "-" "Python-urllib/3.13"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:52:55 +0000] "POST /plants/8/delete HTTP/1.1" 302 189 "-" "Python-urllib/3.13"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:52:55 +0000] "GET /plants/8 HTTP/1.1" 404 1438 "-" "Python-urllib/3.13"
+web-1  | 127.0.0.1 - - [17/Dec/2026:13:52:55 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | [init_db] database tables are ready.
+web-1  | [2026-12-17 13:53:00 +0000] [7] [INFO] Starting gunicorn 27.0.1
+web-1  | [2026-12-17 13:53:00 +0000] [7] [INFO] Listening at: http://0.0.0.0:8000 (7)
+web-1  | [2026-12-17 13:53:00 +0000] [7] [INFO] Using worker: gthread
+web-1  | [2026-12-17 13:53:00 +0000] [9] [INFO] Booting worker with pid: 9
+web-1  | [2026-12-17 13:53:00 +0000] [10] [INFO] Booting worker with pid: 10
+web-1  | [2026-12-17 13:53:01 +0000] [7] [INFO] Control socket listening at /home/app/.gunicorn/gunicorn.ctl
+web-1  | 127.0.0.1 - - [17/Dec/2026:13:53:02 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.12"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:53:02 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.13"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:53:09 +0000] "GET /health HTTP/1.1" 503 79 "-" "Python-urllib/3.13"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:53:10 +0000] "GET /health HTTP/1.1" 503 79 "-" "Python-urllib/3.13"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:53:11 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.13"
+web-1  | 172.18.0.1 - - [17/Dec/2026:13:53:11 +0000] "GET /health HTTP/1.1" 200 85 "-" "Python-urllib/3.13"
+
+===== Recent db container logs =====
+$ docker compose logs --tail 20 db
+db-1  | 2026-12-17 13:52:44.103 UTC [29] LOG:  database system was shut down at 2026-12-17 13:52:41 UTC
+db-1  | 2026-12-17 13:52:44.132 UTC [1] LOG:  database system is ready to accept connections
+db-1  | 2026-12-17 13:53:04.725 UTC [1] LOG:  received fast shutdown request
+db-1  | 2026-12-17 13:53:04.733 UTC [1] LOG:  aborting any active transactions
+db-1  | 2026-12-17 13:53:04.733 UTC [53] FATAL:  terminating connection due to administrator command
+db-1  | 2026-12-17 13:53:04.734 UTC [52] FATAL:  terminating connection due to administrator command
+db-1  | 2026-12-17 13:53:04.749 UTC [1] LOG:  background worker "logical replication launcher" (PID 32) exited with exit code 1
+db-1  | 2026-12-17 13:53:04.763 UTC [27] LOG:  shutting down
+db-1  | 2026-12-17 13:53:04.770 UTC [27] LOG:  checkpoint starting: shutdown immediate
+db-1  | 2026-12-17 13:53:04.819 UTC [27] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.013 s, sync=0.012 s, total=0.056 s; sync files=4, longest=0.006 s, average=0.003 s; distance=4 kB, estimate=4 kB; lsn=0/2A210D0, redo lsn=0/2A210D0
+db-1  | 2026-12-17 13:53:04.845 UTC [1] LOG:  database system is shut down
+db-1  | 
+db-1  | PostgreSQL Database directory appears to contain a database; Skipping initialization
+db-1  | 
+db-1  | 2026-12-17 13:53:10.514 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1  | 2026-12-17 13:53:10.514 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1  | 2026-12-17 13:53:10.514 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1  | 2026-12-17 13:53:10.523 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1  | 2026-12-17 13:53:10.538 UTC [30] LOG:  database system was shut down at 2026-12-17 13:53:04 UTC
+db-1  | 2026-12-17 13:53:10.556 UTC [1] LOG:  database system is ready to accept connections
