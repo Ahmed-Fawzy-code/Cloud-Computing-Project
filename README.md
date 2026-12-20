@@ -23,7 +23,6 @@ Structured data (plants, care logs) is stored in **PostgreSQL**; photographs are
 | AWS deployment scripts and reconnection toolkit (`deploy/aws/`), architecture, IAM matrix, cost estimate and runbooks | **Implemented.** See [`docs/AWS_REDEPLOYMENT_GUIDE.md`](docs/AWS_REDEPLOYMENT_GUIDE.md). Bash syntax checks and read-only AWS inventory/dry-run checks pass; production deploy, backup creation and live restore via the new wrappers were intentionally not run during toolkit development. |
 | **Real AWS deployment + automated AWS checks (T1–T8 on Learner Lab)** | **Executed and verified on 2026-12-18** in `us-east-1`; the app health check and S3 photo checks passed. Remaining manual screenshots/evidence items are tracked in [`docs/EVIDENCE_CHECKLIST.md`](docs/EVIDENCE_CHECKLIST.md). |
 
-> The AWS architecture diagram reflects the deployed design. Consult the evidence checklist for the remaining manual captures.
 
 ---
 
